@@ -1,0 +1,95 @@
+name: Publikuj Robot Defense na SEOhost
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: robot-defense-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Zbuduj grę
+        env:
+          PUBLIC_URL: /robot-defense/play
+          REACT_APP_FIREBASE_API_KEY: ${{ secrets.REACT_APP_FIREBASE_API_KEY }}
+          REACT_APP_FIREBASE_AUTH_DOMAIN: ${{ secrets.REACT_APP_FIREBASE_AUTH_DOMAIN }}
+          REACT_APP_FIREBASE_PROJECT_ID: ${{ secrets.REACT_APP_FIREBASE_PROJECT_ID }}
+          REACT_APP_FIREBASE_STORAGE_BUCKET: ${{ secrets.REACT_APP_FIREBASE_STORAGE_BUCKET }}
+          REACT_APP_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.REACT_APP_FIREBASE_MESSAGING_SENDER_ID }}
+          REACT_APP_FIREBASE_APP_ID: ${{ secrets.REACT_APP_FIREBASE_APP_ID }}
+        run: |
+          for name in \
+            REACT_APP_FIREBASE_API_KEY \
+            REACT_APP_FIREBASE_AUTH_DOMAIN \
+            REACT_APP_FIREBASE_PROJECT_ID \
+            REACT_APP_FIREBASE_STORAGE_BUCKET \
+            REACT_APP_FIREBASE_MESSAGING_SENDER_ID \
+            REACT_APP_FIREBASE_APP_ID
+          do
+            if [[ -z "${!name}" ]]; then
+              echo "::error::Brakuje sekretu RobotDefense: $name"
+              exit 1
+            fi
+          done
+
+          npm ci
+          npm run build
+          test -s build/index.html
+
+      - name: Zainstaluj klienta FTPS
+        run: sudo apt-get update && sudo apt-get install -y lftp
+
+      - name: Wgraj grę na SEOhost
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          host=$(printf '%s' "$FTP_HOST" | tr -d '\r\n')
+          user=$(printf '%s' "$FTP_USER" | tr -d '\r\n')
+
+          if [[ ! "$host" =~ ^[a-zA-Z0-9.-]+$ ]]; then
+            echo "::error::Sprawdź sekret FTP_HOST w RobotDefense."
+            exit 1
+          fi
+
+          if [[ "$user" != "robot-deploy@gamevibe.pl" ]]; then
+            echo "::error::FTP_USER musi wskazywać konto robot-deploy@gamevibe.pl."
+            exit 1
+          fi
+
+          if [[ -z "$LFTP_PASSWORD" ]]; then
+            echo "::error::Brakuje sekretu FTP_PASSWORD w RobotDefense."
+            exit 1
+          fi
+
+          lftp <<LFTP
+          set cmd:fail-exit yes
+          set ftp:ssl-force yes
+          set ftp:ssl-protect-data yes
+          set ssl:verify-certificate yes
+          set net:max-retries 2
+          open --env-password -p 21 -u "$user" "$host"
+          mkdir -p play
+          cd play
+          mirror --reverse --exclude-glob index.html build/ ./
+          put build/index.html -o index.html
+          bye
+          LFTP
