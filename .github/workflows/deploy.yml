@@ -22,7 +22,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "24.12.0"
           cache: npm
 
       - name: Zbuduj grę
@@ -49,7 +49,7 @@ jobs:
             fi
           done
 
-          npm ci
+          npm install
           npm run build
           test -s build/index.html
 
