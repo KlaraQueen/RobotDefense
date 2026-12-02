@@ -2,12 +2,12 @@ import { getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyD3mpakFGjBo0rkSIPXop68bN1kivLgUmg",
-  authDomain: "gamevibe-4faac.firebaseapp.com",
-  projectId: "gamevibe-4faac",
-  storageBucket: "gamevibe-4faac.firebasestorage.app",
-  messagingSenderId: "573484421339",
-  appId: "1:573484421339:web:fc2fae9664d713d6a33cfe",
+  apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
+  authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.REACT_APP_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.REACT_APP_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.REACT_APP_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.REACT_APP_FIREBASE_APP_ID,
 };
 
 const app =
