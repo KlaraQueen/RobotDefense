@@ -1,0 +1,104 @@
+import { useEffect, useId, useRef, useState } from "react";
+import ResetConfirmation from "../ResetConfirmation";
+import { chanceLimit, retryLimit } from "../useWave";
+import {
+  Actions,
+  ChanceBadge,
+  Description,
+  Dialog,
+  Heading,
+  Heart,
+  Panel,
+  RetryButton,
+  RestartButton,
+  RetryCount,
+  WaveLabel,
+} from "./styled";
+
+export default function GameOver({ wave, text, onRetry, onReset }) {
+  const [confirming, setConfirming] = useState(false);
+  const dialogRef = useRef(null);
+  const titleId = useId();
+  const descriptionId = useId();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+
+    return () => {
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
+  }, []);
+
+  function handleCancel(event) {
+    event.preventDefault();
+
+    if (confirming) {
+      setConfirming(false);
+    }
+  }
+
+  return (
+    <Dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      aria-describedby={confirming ? undefined : descriptionId}
+      onCancel={handleCancel}
+    >
+      <Panel>
+        {confirming ? (
+          <ResetConfirmation
+            titleId={titleId}
+            text={text}
+            onConfirm={onReset}
+            onCancel={() => setConfirming(false)}
+          />
+        ) : (
+          <>
+            <ChanceBadge>
+              <Heart aria-hidden="true">♥</Heart>
+              <strong>
+                {wave.escaped}/{chanceLimit}
+              </strong>
+            </ChanceBadge>
+
+            <WaveLabel>
+              {text.wave} {wave.wave}
+            </WaveLabel>
+
+            <Heading id={titleId}>{text.gameOver}</Heading>
+            <Description id={descriptionId}>
+              {text.gameOverDescription}
+            </Description>
+
+            <RetryCount>
+              {text.retriesLeft}{" "}
+              <strong>
+                {wave.retriesLeft}/{retryLimit}
+              </strong>
+            </RetryCount>
+
+            <Actions>
+              <RetryButton
+                type="button"
+                disabled={!wave.canRepeat}
+                onClick={onRetry}
+              >
+                {text.retryWave}
+              </RetryButton>
+
+              <RestartButton type="button" onClick={() => setConfirming(true)}>
+                {text.resetGame}
+              </RestartButton>
+            </Actions>
+          </>
+        )}
+      </Panel>
+    </Dialog>
+  );
+}

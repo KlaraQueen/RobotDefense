@@ -1,0 +1,146 @@
+const language = {
+  pl: {
+    results: "Wyniki",
+    wave: "Fala",
+    coins: "Monety",
+    escaped: "Przepuszczone",
+    released: "Wypuszczone",
+    chancesLost: "Stracone szanse",
+    start: "Start",
+    waveRunning: "Fala trwa…",
+    speed: "Prędkość gry",
+
+    menu: "Menu gry",
+    closeMenu: "Zamknij menu",
+    moreGames: "Więcej gier",
+    myAccount: "Moje konto",
+    signIn: "Zaloguj się",
+    retryWave: "Powtórz falę",
+    resetGame: "Zacznij od nowa",
+    confirmReset: "Czy na pewno chcesz zacząć od nowa?",
+    confirmYes: "Tak",
+    confirmNo: "Nie",
+    switchLanguage: "Przełącz na angielski",
+
+    gameOver: "Koniec gry",
+    gameOverDescription: "Wszystkie szanse zostały wykorzystane.",
+    retriesLeft: "Pozostałe powtórki",
+
+    rotatePhone: "Obróć telefon, żeby zobaczyć całą planszę.",
+    occupiedSpot: (number) => `Sprężynka na podeście ${number}`,
+    emptySpot: (number) => `Ustaw Sprężynkę na podeście ${number}`,
+
+    startTrial: "Rozpocznij próbę",
+    trialRunning: "Próba trwa…",
+
+    springRobot: "Sprężynka",
+    closeShop: "Zamknij kartę robota",
+    robotLevel: "Poziom",
+    robotRange: "Zasięg",
+    robotCooldown: "Przerwa między strzałami",
+    rangeValue: (value) => `${value.toLocaleString("pl-PL")} pola`,
+    cooldownValue: (value) => `${value / 1000}`.replace(".", ",") + " s",
+    upgradePreview: (range, cooldown) =>
+      `Poziom 2 · zasięg ${range} · strzał co ${cooldown}`,
+    maxRobotLevel: "Osiągnięto maksymalny poziom.",
+    shopBetweenWaves:
+      "Zakupy, ulepszenia i sprzedaż są dostępne między falami.",
+    notEnoughCoins: "Za mało monet.",
+    buyRobot: (price) => `Kup · ${price} monet`,
+    upgradeRobot: (price) => `Ulepsz · ${price} monet`,
+    sellRobot: (price) => `Sprzedaj · +${price} monet`,
+
+    chooseRobot: "Wybierz robota",
+    robotNames: {
+      spring: "Sprężynka",
+      foam: "Pianka",
+      thorn: "Kolec",
+      frost: "Mrozik",
+      gong: "Gong",
+      storm: "Burza",
+    },
+    robotUnlocksAt: (name, wave) => `${name} · od fali ${wave}`,
+    robotComingSoon: (name) => `${name} · w przygotowaniu`,
+    upgradeRange: "Ulepsz zasięg · 1,5 → 1,8 pola · 40 monet",
+    upgradeWeapon: "Ulepsz broń · 0,75 s → 0,60 s · 40 monet",
+
+    robotWeapon: "Broń",
+    sellAction: "Sprzedaj",
+
+    popped: "Zbite",
+    bestPopped: "Rekord",
+  },
+
+  en: {
+    results: "Results",
+    wave: "Wave",
+    coins: "Coins",
+    escaped: "Escaped",
+    released: "Released",
+    chancesLost: "Chances lost",
+    start: "Start",
+    waveRunning: "Wave in progress…",
+    speed: "Game speed",
+
+    menu: "Game menu",
+    closeMenu: "Close menu",
+    moreGames: "More games",
+    myAccount: "My account",
+    signIn: "Sign in",
+    retryWave: "Retry wave",
+    resetGame: "Start over",
+    confirmReset: "Are you sure you want to start over?",
+    confirmYes: "Yes",
+    confirmNo: "No",
+    switchLanguage: "Switch to Polish",
+
+    gameOver: "Game over",
+    gameOverDescription: "You've run out of chances.",
+    retriesLeft: "Retries left",
+
+    rotatePhone: "Rotate your phone to see the whole board.",
+    occupiedSpot: (number) => `Spring Robot on pad ${number}`,
+    emptySpot: (number) => `Place a Spring Robot on pad ${number}`,
+
+    startTrial: "Start trial",
+    trialRunning: "Trial in progress…",
+
+    springRobot: "Spring Robot",
+    closeShop: "Close robot card",
+    robotLevel: "Level",
+    robotRange: "Range",
+    robotCooldown: "Time between shots",
+    rangeValue: (value) => `${value.toLocaleString("en-GB")} pads`,
+    cooldownValue: (value) => `${value / 1000} s`,
+    upgradePreview: (range, cooldown) =>
+      `Level 2 · ${range} range · fires every ${cooldown}`,
+    maxRobotLevel: "Maximum level reached.",
+    shopBetweenWaves: "Buy, upgrade or sell robots between waves.",
+    notEnoughCoins: "Not enough coins.",
+    buyRobot: (price) => `Buy · ${price} coins`,
+    upgradeRobot: (price) => `Upgrade · ${price} coins`,
+    sellRobot: (price) => `Sell · +${price} coins`,
+
+    chooseRobot: "Choose a robot",
+    robotNames: {
+      spring: "Spring Robot",
+      foam: "Foam Robot",
+      thorn: "Thorn Robot",
+      frost: "Frost Robot",
+      gong: "Gong Robot",
+      storm: "Storm Robot",
+    },
+    robotUnlocksAt: (name, wave) => `${name} · unlocks at wave ${wave}`,
+    robotComingSoon: (name) => `${name} · coming soon`,
+    upgradeRange: "Upgrade range · 1.5 → 1.8 pads · 40 coins",
+    upgradeWeapon: "Upgrade weapon · 0.75 s → 0.60 s · 40 coins",
+
+    robotWeapon: "Weapon",
+    sellAction: "Sell",
+
+    popped: "Popped",
+    bestPopped: "Best",
+  },
+};
+
+export default language;
