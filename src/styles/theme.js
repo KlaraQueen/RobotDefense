@@ -56,6 +56,7 @@ const theme = {
 
     board: {
       grass: "#4b754b",
+      backdrop: "#0d1014",
       grassLight: "#6e9152",
       grassDark: "#365e44",
       texture: "rgb(255 255 255 / 8%)",

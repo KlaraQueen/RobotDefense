@@ -16,6 +16,7 @@ export default function GameHud({
   const menuRef = useRef(null);
   const menuId = useId();
   const chancesLost = Math.min(wave.escaped, 10);
+  const retry = wave.canRepeat ? onRetry : undefined;
 
   return (
     <>
@@ -27,6 +28,10 @@ export default function GameHud({
         speed={wave.speed}
         onCycleSpeed={wave.cycleSpeed}
         onOpenMenu={() => menuRef.current.showModal()}
+        onEarnAdCoins={wave.canShowAds ? wave.earnAdCoins : undefined}
+        onRetry={retry}
+        onReset={onReset}
+        adPending={wave.adPending}
         menuId={menuId}
         text={text}
       />
@@ -37,15 +42,17 @@ export default function GameHud({
         chancesLost={chancesLost}
         nextLanguage={nextLanguage}
         onToggleLanguage={onToggleLanguage}
-        onRetry={wave.canRepeat ? onRetry : undefined}
+        onRetry={retry}
         onReset={onReset}
         isSignedIn={isSignedIn}
         text={text}
+        wave={wave}
       />
 
       <BottomBar
         chancesLost={chancesLost}
         running={wave.running}
+        adPending={wave.adPending}
         onStart={onStart}
         text={text}
       />

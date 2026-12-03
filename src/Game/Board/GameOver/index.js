@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { saveLeaderboardScore } from "../../../leaderboard";
 import ResetConfirmation from "../ResetConfirmation";
 import { chanceLimit, retryLimit } from "../useWave";
 import {
@@ -15,11 +16,16 @@ import {
   WaveLabel,
 } from "./styled";
 
-export default function GameOver({ wave, text, onRetry, onReset }) {
+export default function GameOver({ wave, text, onRetry, onAdRetry, onReset }) {
   const [confirming, setConfirming] = useState(false);
+  const [adFailed, setAdFailed] = useState(false);
+  const [scoreSaveFailed, setScoreSaveFailed] = useState(false);
   const dialogRef = useRef(null);
   const titleId = useId();
   const descriptionId = useId();
+
+  const { adPending, canAdRetry, canRepeat, popped } = wave;
+  const hasRetry = canAdRetry || canRepeat;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -35,12 +41,46 @@ export default function GameOver({ wave, text, onRetry, onReset }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (hasRetry || adPending) {
+      return undefined;
+    }
+
+    let current = true;
+
+    saveLeaderboardScore(popped).catch(() => {
+      if (current) {
+        setScoreSaveFailed(true);
+      }
+    });
+
+    return () => {
+      current = false;
+    };
+  }, [adPending, hasRetry, popped]);
+
   function handleCancel(event) {
     event.preventDefault();
 
-    if (confirming) {
+    if (confirming && !adPending) {
       setConfirming(false);
     }
+  }
+
+  async function retryWithAd() {
+    setAdFailed(false);
+
+    if (!(await onAdRetry())) {
+      setAdFailed(true);
+    }
+  }
+
+  function confirmRestart() {
+    saveLeaderboardScore(popped).catch((error) => {
+      console.warn("Could not save Robot Defense score:", error?.code);
+    });
+
+    onReset();
   }
 
   return (
@@ -55,7 +95,7 @@ export default function GameOver({ wave, text, onRetry, onReset }) {
           <ResetConfirmation
             titleId={titleId}
             text={text}
-            onConfirm={onReset}
+            onConfirm={confirmRestart}
             onCancel={() => setConfirming(false)}
           />
         ) : (
@@ -83,16 +123,42 @@ export default function GameOver({ wave, text, onRetry, onReset }) {
               </strong>
             </RetryCount>
 
-            <Actions>
-              <RetryButton
-                type="button"
-                disabled={!wave.canRepeat}
-                onClick={onRetry}
-              >
-                {text.retryWave}
-              </RetryButton>
+            {adFailed && (
+              <Description role="status">{text.adRetryFailed}</Description>
+            )}
 
-              <RestartButton type="button" onClick={() => setConfirming(true)}>
+            {scoreSaveFailed && (
+              <Description role="status">
+                {document.documentElement.lang === "en"
+                  ? "Could not save your score to the leaderboard."
+                  : "Nie udało się zapisać wyniku w rankingu."}
+              </Description>
+            )}
+
+            <Actions>
+              {canAdRetry ? (
+                <RetryButton
+                  type="button"
+                  disabled={adPending}
+                  onClick={retryWithAd}
+                >
+                  {adPending ? text.adLoading : `▶ ${text.adRetryWave}`}
+                </RetryButton>
+              ) : (
+                <RetryButton
+                  type="button"
+                  disabled={adPending || !canRepeat}
+                  onClick={onRetry}
+                >
+                  {text.retryWave}
+                </RetryButton>
+              )}
+
+              <RestartButton
+                type="button"
+                disabled={adPending}
+                onClick={() => setConfirming(true)}
+              >
                 {text.resetGame}
               </RestartButton>
             </Actions>

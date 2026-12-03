@@ -2,6 +2,8 @@ import { useState } from "react";
 import ResetConfirmation from "../../ResetConfirmation";
 import Chances from "../Chances";
 import { IconButton } from "../styled";
+import AccountMenuItem from "./AccountMenuItem";
+import { AdStatus, CompactItems } from "./CompactItems/styled";
 import LanguageFlag from "./LanguageFlag";
 import { Dialog, Header, Heading, MenuButton, MenuLink, Panel } from "./styled";
 
@@ -15,9 +17,11 @@ export default function GameMenu({
   onReset,
   isSignedIn,
   text,
+  wave,
 }) {
-  const [confirming, setConfirming] = useState(false);
   const titleId = `${id}-title`;
+  const [confirming, setConfirming] = useState(false);
+  const [adFailed, setAdFailed] = useState(false);
 
   function closeMenu() {
     dialogRef.current.close();
@@ -33,11 +37,29 @@ export default function GameMenu({
     onReset();
   }
 
+  async function earnCoins() {
+    setAdFailed(false);
+
+    if (await wave.earnAdCoins()) {
+      closeMenu();
+    } else {
+      setAdFailed(true);
+    }
+  }
+
   function handleCancel(event) {
-    if (confirming) {
+    if (wave.adPending || confirming) {
       event.preventDefault();
+    }
+
+    if (!wave.adPending && confirming) {
       setConfirming(false);
     }
+  }
+
+  function handleClose() {
+    setConfirming(false);
+    setAdFailed(false);
   }
 
   return (
@@ -46,7 +68,7 @@ export default function GameMenu({
       ref={dialogRef}
       aria-labelledby={titleId}
       onCancel={handleCancel}
-      onClose={() => setConfirming(false)}
+      onClose={handleClose}
     >
       <Panel>
         {confirming ? (
@@ -60,9 +82,11 @@ export default function GameMenu({
           <>
             <Header>
               <Heading id={titleId}>{text.menu}</Heading>
+
               <IconButton
                 type="button"
                 aria-label={text.closeMenu}
+                disabled={wave.adPending}
                 onClick={closeMenu}
               >
                 ×
@@ -71,25 +95,40 @@ export default function GameMenu({
 
             <Chances value={chancesLost} label={text.chancesLost} />
 
-            <MenuButton type="button" disabled={!onRetry} onClick={retryWave}>
-              {text.retryWave}
-            </MenuButton>
+            <CompactItems>
+              <MenuButton
+                type="button"
+                disabled={wave.adPending || !wave.canShowAds}
+                title={!wave.canShowAds ? text.adUnavailableOnWeb : undefined}
+                onClick={earnCoins}
+              >
+                {wave.adPending ? text.adLoading : `▶ ${text.adCoins}`}
+              </MenuButton>
 
-            <MenuButton
-              type="button"
-              disabled={!onReset}
-              onClick={() => setConfirming(true)}
-            >
-              {text.resetGame}
-            </MenuButton>
+              {adFailed && <AdStatus>{text.adNoReward}</AdStatus>}
+
+              <MenuButton
+                type="button"
+                disabled={wave.adPending || !onRetry}
+                onClick={retryWave}
+              >
+                {text.retryWave}
+              </MenuButton>
+
+              <MenuButton
+                type="button"
+                disabled={wave.adPending || !onReset}
+                onClick={() => setConfirming(true)}
+              >
+                {text.resetGame}
+              </MenuButton>
+            </CompactItems>
 
             <MenuLink href="https://gamevibe.pl/" target="_top">
               {text.moreGames}
             </MenuLink>
 
-            <MenuLink href="https://gamevibe.pl/konto/" target="_top">
-              {isSignedIn ? text.myAccount : text.signIn}
-            </MenuLink>
+            <AccountMenuItem isSignedIn={isSignedIn} text={text} />
 
             <LanguageFlag
               language={nextLanguage}

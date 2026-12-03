@@ -6,10 +6,6 @@ export default function useGameAuth() {
   const [isSignedIn, setIsSignedIn] = useState(false);
 
   useEffect(() => {
-    if (!auth) {
-      return undefined;
-    }
-
     return onAuthStateChanged(auth, (user) => {
       setIsSignedIn(Boolean(user && !user.isAnonymous));
     });

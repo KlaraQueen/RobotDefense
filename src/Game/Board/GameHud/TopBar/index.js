@@ -1,6 +1,9 @@
 import Chances from "../Chances";
 import { IconButton, Stat, StatLabel, StatValue } from "../styled";
 import useBestPopped from "../useBestPopped";
+import Leaderboard from "./Leaderboard";
+import RewardCoins from "./RewardCoins";
+import WaveActions from "./WaveActions";
 import { Bar, Controls, Stats } from "./styled";
 
 export default function TopBar({
@@ -11,6 +14,10 @@ export default function TopBar({
   speed,
   onCycleSpeed,
   onOpenMenu,
+  onEarnAdCoins,
+  onRetry,
+  onReset,
+  adPending,
   menuId,
   text,
 }) {
@@ -40,6 +47,8 @@ export default function TopBar({
           <StatLabel>{text.bestPopped}</StatLabel>
           <StatValue>{bestPopped}</StatValue>
         </Stat>
+
+        <Leaderboard popped={popped} />
       </Stats>
 
       <Controls>
@@ -47,16 +56,27 @@ export default function TopBar({
           type="button"
           aria-label={`${text.speed} ×${speed}`}
           title={text.speed}
+          disabled={adPending}
           onClick={onCycleSpeed}
         >
           ×{speed}
         </IconButton>
+
+        <RewardCoins pending={adPending} onEarn={onEarnAdCoins} text={text} />
+
+        <WaveActions
+          onRetry={onRetry}
+          onReset={onReset}
+          adPending={adPending}
+          text={text}
+        />
 
         <IconButton
           type="button"
           aria-label={text.menu}
           aria-haspopup="dialog"
           aria-controls={menuId}
+          disabled={adPending}
           onClick={onOpenMenu}
         >
           ☰

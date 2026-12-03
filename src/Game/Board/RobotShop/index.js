@@ -7,14 +7,17 @@ export default function RobotShop({
   robot,
   waveNumber,
   coins,
+  unlockedShips,
+  adPending,
   text,
+  onUnlock,
   onBuy,
   onUpgrade,
   onSell,
   onClose,
 }) {
   function handleKeyDown(event) {
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && !adPending) {
       event.stopPropagation();
       onClose();
     }
@@ -42,7 +45,10 @@ export default function RobotShop({
         <RobotPicker
           waveNumber={waveNumber}
           coins={coins}
+          unlockedShips={unlockedShips}
+          adPending={adPending}
           text={text}
+          onUnlock={onUnlock}
           onBuy={onBuy}
         />
       )}
@@ -51,6 +57,7 @@ export default function RobotShop({
         type="button"
         aria-label={text.closeShop}
         title={text.closeShop}
+        disabled={adPending}
         onClick={onClose}
       >
         ×

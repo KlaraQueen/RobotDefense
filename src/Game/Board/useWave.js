@@ -1,64 +1,25 @@
 import { useEffect, useRef, useState } from "react";
-import { createRobots } from "./Wave/combat";
+import { keepOccupiedAngles, updatePlacedRobots } from "./Wave/placedRobots";
 import { retryLimit } from "./Wave/settings";
-import {
-  advanceSimulation,
-  createSimulation,
-  makeWaveState,
-} from "./Wave/simulation";
+import { createSimulation, makeWaveState } from "./Wave/simulation";
+import useWaveAds from "./Wave/useWaveAds";
+import { startWaveFrames, stopFrame } from "./Wave/waveFrame";
 
 export { balloonsPerWave, chanceLimit, retryLimit } from "./Wave/settings";
 
-const simulationStep = 1000 / 120;
-const maxFrameDelta = 50;
-
-function stopFrame(frameRef) {
-  if (frameRef.current !== null) {
-    cancelAnimationFrame(frameRef.current);
-    frameRef.current = null;
-  }
-}
-
-function updatePlacedRobots(simulation, island, spots) {
-  const previousRobots = new Map(
-    simulation.robots.map((robot) => [robot.spot.id, robot]),
-  );
-
-  simulation.robots = createRobots(island, spots, simulation.angles).map(
-    (robot) => {
-      const previous = previousRobots.get(robot.spot.id);
-
-      if (!previous) {
-        return robot;
-      }
-
-      return {
-        ...robot,
-        angle: previous.angle,
-        readyAt: previous.readyAt,
-        targetId: previous.targetId,
-      };
-    },
-  );
-
-  const occupiedIds = new Set(spots.map((spot) => String(spot.id)));
-
-  for (const id of Object.keys(simulation.angles)) {
-    if (!occupiedIds.has(id)) {
-      delete simulation.angles[id];
-    }
-  }
-}
+const adCoinReward = 50;
 
 export default function useWave(islandRef) {
   const frameRef = useRef(null);
   const checkpointRef = useRef(null);
   const simulationRef = useRef(null);
   const speedRef = useRef(1);
+  const usedAdRetriesRef = useRef(new Set());
 
   const [speed, setSpeed] = useState(1);
   const [state, setState] = useState(makeWaveState);
   const stateRef = useRef(state);
+  const ads = useWaveAds();
 
   useEffect(() => {
     return () => {
@@ -74,67 +35,116 @@ export default function useWave(islandRef) {
 
   function cycleSpeed() {
     const nextSpeed = (speedRef.current % 4) + 1;
+
     speedRef.current = nextSpeed;
     setSpeed(nextSpeed);
   }
 
+  function updateCoins(coins, angles = stateRef.current.angles) {
+    if (simulationRef.current) {
+      simulationRef.current.coins = coins;
+    }
+
+    publish({ ...stateRef.current, coins, angles });
+  }
+
+  function earnAdCoins() {
+    if (stateRef.current.gameOver) {
+      return Promise.resolve(false);
+    }
+
+    return ads.runReward(() => {
+      updateCoins(stateRef.current.coins + adCoinReward);
+    });
+  }
+
+  function earnShipUnlock() {
+    return stateRef.current.gameOver ? Promise.resolve(false) : ads.runReward();
+  }
+
   function reset() {
+    if (ads.isPending()) {
+      return;
+    }
+
     stopFrame(frameRef);
     simulationRef.current = null;
     checkpointRef.current = null;
+    usedAdRetriesRef.current.clear();
     speedRef.current = 1;
 
+    ads.reset();
     setSpeed(1);
     publish(makeWaveState());
+  }
+
+  function restoreCheckpoint(checkpoint, retriesLeft) {
+    stopFrame(frameRef);
+    simulationRef.current = null;
+    checkpointRef.current = null;
+    ads.clearClockPause();
+
+    publish(makeWaveState({ ...checkpoint, retriesLeft }));
+    return checkpoint.placements;
   }
 
   function repeat() {
     const checkpoint = checkpointRef.current;
 
-    if (!checkpoint || checkpoint.retriesLeft === 0) {
+    if (ads.isPending() || !checkpoint || checkpoint.retriesLeft === 0) {
       return null;
     }
 
-    stopFrame(frameRef);
-    simulationRef.current = null;
-    checkpointRef.current = null;
+    return restoreCheckpoint(checkpoint, checkpoint.retriesLeft - 1);
+  }
 
-    publish(
-      makeWaveState({
-        ...checkpoint,
-        retriesLeft: checkpoint.retriesLeft - 1,
-      }),
+  function canUseAdRetry(current) {
+    return (
+      ads.available &&
+      current.gameOver &&
+      current.retriesLeft === 0 &&
+      !usedAdRetriesRef.current.has(current.wave)
     );
+  }
 
-    return checkpoint.placements;
+  async function repeatWithAd() {
+    const checkpoint = checkpointRef.current;
+
+    if (!checkpoint || ads.isPending() || !canUseAdRetry(stateRef.current)) {
+      return null;
+    }
+
+    const earned = await ads.runReward();
+
+    if (!earned || checkpointRef.current !== checkpoint) {
+      return null;
+    }
+
+    usedAdRetriesRef.current.add(checkpoint.wave);
+    return restoreCheckpoint(checkpoint, 0);
   }
 
   function changeCoins(amount, spots) {
     const current = stateRef.current;
     const coins = current.coins + amount;
-
-    if (current.gameOver || !Number.isFinite(coins) || coins < 0) {
-      return false;
-    }
-
     const simulation = simulationRef.current;
     const island = islandRef.current;
 
-    if (simulation && !island) {
+    if (
+      ads.isPending() ||
+      current.gameOver ||
+      !Number.isFinite(coins) ||
+      coins < 0 ||
+      (simulation && !island)
+    ) {
       return false;
     }
 
     if (simulation) {
       updatePlacedRobots(simulation, island, spots);
-      simulation.coins = coins;
     }
 
-    const occupiedIds = new Set(spots.map((spot) => String(spot.id)));
-    const angles = Object.fromEntries(
-      Object.entries(current.angles).filter(([id]) => occupiedIds.has(id)),
-    );
-
-    publish({ ...current, coins, angles });
+    updateCoins(coins, keepOccupiedAngles(current.angles, spots));
     return true;
   }
 
@@ -142,7 +152,12 @@ export default function useWave(islandRef) {
     const island = islandRef.current;
     const current = stateRef.current;
 
-    if (!island || frameRef.current !== null || current.gameOver) {
+    if (
+      !island ||
+      ads.isPending() ||
+      frameRef.current !== null ||
+      current.gameOver
+    ) {
       return;
     }
 
@@ -160,9 +175,7 @@ export default function useWave(islandRef) {
 
     const simulation = createSimulation(island, spots, checkpoint);
     simulationRef.current = simulation;
-
-    let previousTime;
-    let pendingTime = 0;
+    ads.clearClockPause();
 
     publish({
       ...makeWaveState(checkpoint),
@@ -170,55 +183,40 @@ export default function useWave(islandRef) {
       running: true,
     });
 
-    function animate(time) {
-      let nextState;
+    startWaveFrames({
+      frameRef,
+      simulation,
+      island,
+      checkpoint,
+      getSpeed: () => speedRef.current,
+      shouldPause: ads.shouldPauseClock,
+      onState(nextState) {
+        publish(nextState);
 
-      if (previousTime === undefined) {
-        nextState = advanceSimulation(simulation, island, 0, checkpoint);
-      } else {
-        const realDelta = Math.min(time - previousTime, maxFrameDelta);
-        pendingTime += realDelta * speedRef.current;
+        if (!nextState.running) {
+          simulationRef.current = null;
 
-        while (pendingTime >= simulationStep) {
-          pendingTime -= simulationStep;
-
-          nextState = advanceSimulation(
-            simulation,
-            island,
-            simulationStep,
-            checkpoint,
-          );
-
-          if (!nextState.running) {
-            break;
+          if (nextState.completed) {
+            ads.afterCompletedWave(nextState.wave);
           }
         }
-      }
-
-      previousTime = time;
-
-      if (nextState) {
-        publish(nextState);
-      }
-
-      if (nextState?.running === false) {
-        frameRef.current = null;
-        simulationRef.current = null;
-      } else {
-        frameRef.current = requestAnimationFrame(animate);
-      }
-    }
-
-    frameRef.current = requestAnimationFrame(animate);
+      },
+    });
   }
 
   return {
     ...state,
     speed,
     cycleSpeed,
+    canShowAds: ads.available,
+    adPending: ads.pending,
+    canAdRetry: canUseAdRetry(state),
+    earnAdCoins,
+    earnShipUnlock,
     changeCoins,
     start,
     repeat,
+    repeatWithAd,
     reset,
   };
 }
