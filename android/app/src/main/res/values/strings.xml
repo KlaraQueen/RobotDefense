@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Robot Defense</string>
+    <string name="title_activity_main">Robot Defense</string>
+    <string name="package_name">pl.gamevibe.robotdefense</string>
+    <string name="custom_url_scheme">pl.gamevibe.robotdefense</string>
+</resources>

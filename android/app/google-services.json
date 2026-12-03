@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "573484421339",
+    "project_id": "gamevibe-4faac",
+    "storage_bucket": "gamevibe-4faac.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:573484421339:android:e75de9b921fd177ba33cfe",
+        "android_client_info": {
+          "package_name": "pl.gamevibe.robotdefense"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "573484421339-vvgoec5t24arl4gcj9k9mq3i2b93lk2i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "pl.gamevibe.robotdefense",
+            "certificate_hash": "54b3a1ab7eaa1e506548f4a58ec33839622e129e"
+          }
+        },
+        {
+          "client_id": "573484421339-ial0ra8i5q1td0eijlnb35ha65da6fka.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA9agxGa79Vl1xhyor4H-W4nD2p8Ea6DH0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "573484421339-ial0ra8i5q1td0eijlnb35ha65da6fka.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
