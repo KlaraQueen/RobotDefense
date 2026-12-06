@@ -12,7 +12,7 @@ const rangeCircle = css`
   ${centeredLayer};
 
   box-sizing: border-box;
-  width: ${({ $diameter }) => $diameter};
+  width: var(--range-diameter);
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -24,7 +24,13 @@ const rangeCircle = css`
   }
 `;
 
-export const RangeGlow = styled.div`
+function rangeAttributes({ $diameter }) {
+  return {
+    style: { "--range-diameter": $diameter },
+  };
+}
+
+export const RangeGlow = styled.div.attrs(rangeAttributes)`
   ${rangeCircle};
 
   border: 2px solid ${({ theme }) => theme.colors.hud.focus};
@@ -41,7 +47,7 @@ export const RangeGlow = styled.div`
   }
 `;
 
-export const RangePreview = styled.div`
+export const RangePreview = styled.div.attrs(rangeAttributes)`
   ${rangeCircle};
 
   border: 1px dashed ${({ theme }) => theme.colors.hud.focus};
@@ -104,23 +110,38 @@ export const RobotBase = styled.div`
     position: absolute;
     inset: 3%;
     border: 1px solid transparent;
-    border-top-color: ${({ theme }) => theme.colors.hud.startBorder};
+    border-top-color: ${({ theme }) => theme.colors.hud.edge};
     border-bottom-color: ${({ theme }) => theme.colors.hud.start};
     border-radius: inherit;
   }
 `;
 
-export const SpriteImage = styled.img`
+export const SpriteImage = styled.img.attrs(
+  ({ $angle, $size, $pivotX, $pivotY }) => ({
+    style: {
+      "--sprite-angle": `${Number.isFinite($angle) ? $angle : 0}deg`,
+      "--sprite-size": $size,
+      "--sprite-pivot-x": $pivotX,
+      "--sprite-pivot-y": $pivotY,
+    },
+  }),
+)`
   ${centeredLayer};
 
   display: block;
-  width: 100%;
-  width: ${({ $size }) => $size || "100%"};
+  width: var(--sprite-size, 100%);
   max-width: 175%;
   height: auto;
   transform-origin: 0 0;
-  transform: ${({ $angle = 0, $pivotX = "50%", $pivotY = "50%" }) =>
-    `rotate(${$angle}deg) translate(calc(-1 * ${$pivotX}), calc(-1 * ${$pivotY}))`};
+  transform: rotate(var(--sprite-angle, 0deg))
+    translate(
+      calc(-1 * var(--sprite-pivot-x, 50%)),
+      calc(-1 * var(--sprite-pivot-y, 50%))
+    );
+
+  button[data-spot-index] > & {
+    max-width: 100%;
+  }
 
   filter: drop-shadow(0 1px 1px ${({ theme }) => theme.colors.hud.depth})
     drop-shadow(0 2px 3px ${({ theme }) => theme.colors.hud.shadow});

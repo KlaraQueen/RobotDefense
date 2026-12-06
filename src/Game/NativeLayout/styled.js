@@ -127,6 +127,8 @@ export const NativeScreen = styled.main`
     --side-panel-gap: clamp(6px, 1cqw, 14px);
     --side-panel-space: calc(var(--side-panel-width) + var(--side-panel-gap));
     --side-panel-padding: clamp(6px, 1cqw, 12px);
+    --start-row-height: 48px;
+    --start-row-gap: 6px;
 
     ${Island} {
       inline-size: min(
@@ -138,7 +140,8 @@ export const NativeScreen = styled.main`
     }
 
     ${Bar} {
-      inset: 0 auto 0 calc(100% + var(--side-panel-gap));
+      inset: 0 auto calc(var(--start-row-height) + var(--start-row-gap))
+        calc(100% + var(--side-panel-gap));
       display: flex;
       inline-size: var(--side-panel-width);
       min-height: 0;
@@ -147,13 +150,14 @@ export const NativeScreen = styled.main`
       justify-content: flex-start;
       gap: clamp(5px, 2cqh, 12px);
       padding: var(--side-panel-padding);
-      padding-bottom: 56px;
       overflow-y: auto;
+      overscroll-behavior-y: contain;
       border-radius: ${({ theme }) => theme.radii.control};
     }
 
     ${Stats} {
       display: grid;
+      flex: 0 0 auto;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 4px;
 
@@ -176,6 +180,7 @@ export const NativeScreen = styled.main`
 
     ${Controls} {
       display: grid;
+      flex: 0 0 auto;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 4px;
       margin-inline-start: 0;
@@ -193,11 +198,9 @@ export const NativeScreen = styled.main`
 
     ${StartActions} {
       z-index: 7;
-      inset: auto auto var(--side-panel-padding)
-        calc(100% + var(--side-panel-gap) + var(--side-panel-padding));
-      inline-size: calc(
-        var(--side-panel-width) - 2 * var(--side-panel-padding)
-      );
+      inset: auto auto 0 calc(100% + var(--side-panel-gap));
+      inline-size: var(--side-panel-width);
+      block-size: var(--start-row-height);
     }
 
     ${ChancesPanel} {
@@ -205,7 +208,9 @@ export const NativeScreen = styled.main`
     }
 
     ${StartButton} {
+      box-sizing: border-box;
       inline-size: 100%;
+      block-size: 100%;
     }
   }
 `;

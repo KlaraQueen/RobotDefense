@@ -24,6 +24,7 @@ export default function RobotSprite({
       <SpriteImage
         src={`${process.env.PUBLIC_URL || ""}${image}`}
         alt=""
+        width={64}
         draggable={false}
         $angle={angle}
         $size={size}
