@@ -2,6 +2,7 @@ import { advanceSimulation } from "./simulation";
 
 const simulationStep = 1000 / 120;
 const maxFrameDelta = 50;
+const renderInterval = 1000 / 30;
 
 export function stopFrame(frameRef) {
   if (frameRef.current !== null) {
@@ -20,19 +21,20 @@ export function startWaveFrames({
   onState,
 }) {
   let previousTime;
+  let nextRenderTime;
   let pendingTime = 0;
+  let stateToRender;
 
   function frame(time) {
     if (shouldPause()) {
       previousTime = time;
+      nextRenderTime = undefined;
       frameRef.current = requestAnimationFrame(frame);
       return;
     }
 
-    let nextState;
-
     if (previousTime === undefined) {
-      nextState = advanceSimulation(simulation, island, 0, checkpoint);
+      stateToRender = advanceSimulation(simulation, island, 0, checkpoint);
     } else {
       const realDelta = Math.min(time - previousTime, maxFrameDelta);
       pendingTime += realDelta * getSpeed();
@@ -40,14 +42,14 @@ export function startWaveFrames({
       while (pendingTime >= simulationStep) {
         pendingTime -= simulationStep;
 
-        nextState = advanceSimulation(
+        stateToRender = advanceSimulation(
           simulation,
           island,
           simulationStep,
           checkpoint,
         );
 
-        if (!nextState.running) {
+        if (!stateToRender.running) {
           break;
         }
       }
@@ -55,10 +57,25 @@ export function startWaveFrames({
 
     previousTime = time;
 
-    frameRef.current =
-      nextState?.running === false ? null : requestAnimationFrame(frame);
+    if (stateToRender?.running === false) {
+      frameRef.current = null;
+      onState(stateToRender);
+      return;
+    }
 
-    if (nextState) {
+    frameRef.current = requestAnimationFrame(frame);
+
+    if (
+      stateToRender &&
+      (nextRenderTime === undefined || time >= nextRenderTime)
+    ) {
+      nextRenderTime =
+        nextRenderTime === undefined
+          ? time + renderInterval
+          : Math.max(time, nextRenderTime + renderInterval);
+
+      const nextState = stateToRender;
+      stateToRender = undefined;
       onState(nextState);
     }
   }

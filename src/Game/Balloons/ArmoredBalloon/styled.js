@@ -11,12 +11,23 @@ function getBalloonSize(layers) {
   return Math.min(2.2, 1.75 + (layers - 5) * 0.09);
 }
 
-function getBalloonColor({ theme, $color, $vip }) {
-  return $vip ? theme.colors.status.coins : theme.colors.balloons[$color];
-}
+export const ArmoredShell = styled(Balloon).attrs(
+  ({ theme, $color, $layers = 1, $vip }) => {
+    const size = getBalloonSize($layers);
 
-export const ArmoredShell = styled(Balloon)`
-  --balloon-color: ${getBalloonColor};
+    return {
+      style: {
+        "--balloon-size": `clamp(${14 * size}px, ${2.5 * size}%, ${34 * size}px)`,
+        "--balloon-color": $vip
+          ? theme.colors.status.coins
+          : theme.colors.balloons[$color],
+        "--balloon-rim": $vip
+          ? theme.colors.hud.startBorder
+          : theme.colors.hud.highlight,
+      },
+    };
+  },
+)`
   --balloon-edge: color-mix(
     in srgb,
     var(--balloon-color) 66%,
@@ -24,11 +35,7 @@ export const ArmoredShell = styled(Balloon)`
   );
 
   z-index: 1;
-  width: ${({ $layers }) => {
-    const size = getBalloonSize($layers);
-
-    return `clamp(${14 * size}px, ${2.5 * size}%, ${34 * size}px)`;
-  }};
+  width: var(--balloon-size);
   aspect-ratio: 0.84;
   border: 0;
   background:
@@ -43,9 +50,7 @@ export const ArmoredShell = styled(Balloon)`
       var(--balloon-edge) 100%
     );
   box-shadow:
-    inset 0 0 0 1px
-      ${({ theme, $vip }) =>
-        $vip ? theme.colors.hud.startBorder : theme.colors.hud.highlight},
+    inset 0 0 0 1px var(--balloon-rim),
     inset -2px -3px 4px ${({ theme }) => theme.colors.hud.shadow},
     0 2px 4px ${({ theme }) => theme.colors.hud.depth};
   transition: width 100ms ease-out;
@@ -67,7 +72,7 @@ export const VipLabel = styled.span`
   border-radius: ${({ theme }) => theme.radii.control};
   background: ${({ theme }) => theme.colors.hud.menuBottom};
   color: ${({ theme }) => theme.colors.hud.startBorder};
-  font-size: clamp(0.5rem, 1.35cqh, 0.72rem);
+  font-size: clamp(0.5rem, 1.35vh, 0.72rem);
   font-weight: 900;
   line-height: 1.15;
   white-space: nowrap;

@@ -14,9 +14,9 @@ const balloonColors = [
 ];
 
 export default function ArmoredBalloon({ position }) {
-  const { id, x, y, layers = 1, type } = position;
+  const { id = 1, x, y, layers = 1, type } = position;
   const vip = type === "vip";
-  const color = balloonColors[((id ?? 1) - 1) % balloonColors.length];
+  const color = balloonColors[(id - 1) % balloonColors.length] ?? "red";
 
   return (
     <ArmoredShell

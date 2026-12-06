@@ -1,14 +1,19 @@
 import styled from "styled-components";
 
-const Projectile = styled.div`
+const Projectile = styled.div.attrs(({ $x, $y, $angle }) => ({
+  style: {
+    left: `${$x}%`,
+    top: `${$y}%`,
+    transform: `translate(-50%, -50%) rotate(${
+      Number.isFinite($angle) ? $angle : 0
+    }deg)`,
+  },
+}))`
   position: absolute;
   z-index: 2;
-  left: ${({ $x }) => `${$x}%`};
-  top: ${({ $y }) => `${$y}%`};
   box-sizing: border-box;
   width: clamp(12px, 1.8%, 24px);
   aspect-ratio: 2;
-  transform: translate(-50%, -50%) rotate(${({ $angle }) => `${$angle}deg`});
   pointer-events: none;
 `;
 

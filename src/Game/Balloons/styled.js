@@ -1,20 +1,26 @@
 import styled, { keyframes } from "styled-components";
 
-export const Balloon = styled.div`
+const balloonBackground = `radial-gradient(
+  ellipse at 32% 24%,
+  #fff5eb 0%,
+  #ff8e74 15%,
+  #ed4634 47%,
+  #a91c30 100%
+)`;
+
+export const Balloon = styled.div.attrs(({ $x, $y, style }) => ({
+  style: {
+    left: Number.isFinite($x) ? `${$x}%` : undefined,
+    top: Number.isFinite($y) ? `${$y}%` : undefined,
+    ...style,
+  },
+}))`
   position: absolute;
-  left: ${({ $x }) => `${$x}%`};
-  top: ${({ $y }) => `${$y}%`};
   width: clamp(14px, 2.5%, 34px);
   aspect-ratio: 0.84;
   transform: translate(-50%, -68%);
   border-radius: 50% 50% 46% 46%;
-  background: radial-gradient(
-    ellipse at 32% 24%,
-    #fff5eb 0%,
-    #ff8e74 15%,
-    #ed4634 47%,
-    #a91c30 100%
-  );
+  background: ${balloonBackground};
   box-shadow:
     inset -2px -3px 4px rgb(75 9 25 / 40%),
     1px 3px 4px rgb(23 24 15 / 40%);
@@ -76,13 +82,7 @@ export const BalloonBurst = styled(Balloon)`
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: radial-gradient(
-      ellipse at 32% 24%,
-      #fff5eb 0%,
-      #ff8e74 15%,
-      #ed4634 47%,
-      #a91c30 100%
-    );
+    background: ${balloonBackground};
     animation: ${snap} 75ms ease-out both;
   }
 
