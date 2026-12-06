@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useGameLanguage } from "../Language";
 import GameHud from "./GameHud";
 import GameOver from "./GameOver";
@@ -8,12 +8,42 @@ import useRobotShop from "./RobotShop/useRobotShop";
 import { Island, RotateNotice } from "./styled";
 import useWave from "./useWave";
 
-export default function Board({ board, onSelectSpot, isSignedIn = false }) {
+export default function Board({
+  board,
+  onSelectSpot,
+  isSignedIn = false,
+  initialSave = null,
+  onWaveCompleted,
+}) {
   const islandRef = useRef(null);
+  const submittedWave = useRef(null);
   const { language, nextLanguage, text, toggleLanguage } = useGameLanguage();
 
-  const wave = useWave(islandRef);
-  const shop = useRobotShop({ spots: board.spots, wave, onSelectSpot });
+  const wave = useWave(islandRef, initialSave);
+  const shop = useRobotShop({
+    spots: board.spots,
+    wave,
+    onSelectSpot,
+    initialSave,
+  });
+
+  useEffect(() => {
+    if (!wave.completed) {
+      submittedWave.current = null;
+      return;
+    }
+
+    if (!onWaveCompleted || submittedWave.current === wave.wave) {
+      return;
+    }
+
+    submittedWave.current = wave.wave;
+    onWaveCompleted({
+      wave,
+      placements: shop.placements,
+      unlockedShips: shop.unlockedShips,
+    });
+  }, [onWaveCompleted, shop.placements, shop.unlockedShips, wave]);
 
   return (
     <>

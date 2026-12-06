@@ -12,11 +12,18 @@ function getPlacedSpots(spots, placements) {
     .filter((spot) => spot.upgrades);
 }
 
-export default function useRobotShop({ spots, wave, onSelectSpot }) {
-  const placementsRef = useRef({});
+export default function useRobotShop({
+  spots,
+  wave,
+  onSelectSpot,
+  initialSave = null,
+}) {
+  const placementsRef = useRef(initialSave?.checkpoint?.placements ?? {});
   const [placements, setPlacements] = useState(placementsRef.current);
   const [selectedId, setSelectedId] = useState(null);
-  const [unlockedShips, setUnlockedShips] = useState([]);
+  const [unlockedShips, setUnlockedShips] = useState(
+    initialSave?.checkpoint?.unlockedShips ?? [],
+  );
 
   const spot = spots.find(({ id }) => id === selectedId);
   const robot = spot ? placements[spot.id] : undefined;

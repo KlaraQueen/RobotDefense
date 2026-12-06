@@ -9,7 +9,7 @@ export { balloonsPerWave, chanceLimit, retryLimit } from "./Wave/settings";
 
 const adCoinReward = 50;
 
-export default function useWave(islandRef) {
+export default function useWave(islandRef, initialSave = null) {
   const frameRef = useRef(null);
   const checkpointRef = useRef(null);
   const simulationRef = useRef(null);
@@ -17,7 +17,19 @@ export default function useWave(islandRef) {
   const usedAdRetriesRef = useRef(new Set());
 
   const [speed, setSpeed] = useState(1);
-  const [state, setState] = useState(makeWaveState);
+  const [state, setState] = useState(() => {
+    if (!initialSave?.checkpoint) {
+      return makeWaveState();
+    }
+
+    return makeWaveState({
+      wave: initialSave.round,
+      coins: initialSave.coins,
+      escaped: initialSave.checkpoint.escaped,
+      popped: initialSave.score,
+      angles: initialSave.checkpoint.angles,
+    });
+  });
   const stateRef = useRef(state);
   const ads = useWaveAds();
 
