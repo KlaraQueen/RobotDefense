@@ -2,7 +2,7 @@ import { useId, useMemo, useState } from "react";
 import { sampleNames } from "../../../../../leaderboard/names";
 import { getTopRows, sampleRows } from "../../../../../leaderboard/sampleRows";
 import RankingRows from "./RankingRows";
-import { Panel, RankButton, RankingSection, Status } from "../styled";
+import { Panel, RankButton, RankingSection, Status } from "./styled";
 
 const nicknameKey = "monkey-defense.local-nickname";
 const localPlayerId = "local-player";
