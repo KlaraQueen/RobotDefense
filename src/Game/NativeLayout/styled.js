@@ -21,16 +21,15 @@ export const NativeScreen = styled.main`
 
   ${Island} {
     --top-bar-height: var(--game-hud-height);
+    --board-width: min(
+      100vw,
+      calc(max(0px, 100vh - var(--top-bar-height)) * 16 / 9)
+    );
 
     display: block;
-    box-sizing: border-box;
-    inline-size: min(
-      100cqw,
-      calc(max(0px, 100cqh - var(--top-bar-height)) * 16 / 9)
-    );
-    max-inline-size: none;
-    block-size: auto;
-    aspect-ratio: 16 / 9;
+    width: var(--board-width);
+    height: calc(var(--board-width) * 9 / 16);
+    max-width: none;
     margin: var(--top-bar-height) 0 0;
     border-radius: 0 0 ${({ theme }) => theme.radii.control}
       ${({ theme }) => theme.radii.control};
@@ -70,17 +69,17 @@ export const NativeScreen = styled.main`
 
       > * {
         min-width: 0;
-        padding-inline: clamp(2px, 0.9cqw, 8px);
+        padding-inline: clamp(2px, 0.9vw, 8px);
         text-align: center;
       }
 
       > * > span {
-        font-size: clamp(0.55rem, 1.65cqw, 0.75rem);
+        font-size: clamp(0.55rem, 1.65vw, 0.75rem);
         overflow-wrap: anywhere;
       }
 
       > * > strong {
-        font-size: clamp(0.74rem, 2.3cqw, 1rem);
+        font-size: clamp(0.74rem, 2.3vw, 1rem);
       }
     }
 
@@ -93,7 +92,7 @@ export const NativeScreen = styled.main`
       }
 
       > button {
-        min-width: clamp(32px, 8cqw, 44px);
+        min-width: clamp(32px, 8vw, 44px);
         min-height: 40px;
         padding-inline: 4px;
       }
@@ -123,18 +122,19 @@ export const NativeScreen = styled.main`
 
   @media ${sidePanelLayout} {
     --game-hud-height: 0px;
-    --side-panel-width: min(34cqw, clamp(122px, 16cqw, 190px));
-    --side-panel-gap: clamp(6px, 1cqw, 14px);
+    --side-panel-width: min(34vw, clamp(122px, 16vw, 190px));
+    --side-panel-gap: clamp(6px, 1vw, 14px);
     --side-panel-space: calc(var(--side-panel-width) + var(--side-panel-gap));
-    --side-panel-padding: clamp(6px, 1cqw, 12px);
+    --side-panel-padding: clamp(6px, 1vw, 12px);
     --start-row-height: 48px;
     --start-row-gap: 6px;
 
     ${Island} {
-      inline-size: min(
-        calc(100cqw - var(--side-panel-space)),
-        calc(100cqh * 16 / 9)
+      --board-width: min(
+        max(0px, calc(100vw - var(--side-panel-space))),
+        calc(100vh * 16 / 9)
       );
+
       margin: 0 var(--side-panel-space) 0 0;
       border-radius: ${({ theme }) => theme.radii.control};
     }
@@ -148,7 +148,7 @@ export const NativeScreen = styled.main`
       flex-direction: column;
       align-items: stretch;
       justify-content: flex-start;
-      gap: clamp(5px, 2cqh, 12px);
+      gap: clamp(5px, 2vh, 12px);
       padding: var(--side-panel-padding);
       overflow-y: auto;
       overscroll-behavior-y: contain;
