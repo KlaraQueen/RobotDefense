@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { saveLeaderboardScore } from "../../../leaderboard";
+import { Capacitor } from "@capacitor/core";
 import ResetConfirmation from "../ResetConfirmation";
 import { chanceLimit, retryLimit } from "../useWave";
 import {
@@ -15,6 +15,17 @@ import {
   RetryCount,
   WaveLabel,
 } from "./styled";
+
+const isAndroid = Capacitor.getPlatform() === "android";
+
+async function saveWebScore(popped) {
+  if (isAndroid || !Number.isSafeInteger(popped) || popped <= 0) {
+    return;
+  }
+
+  const { saveLeaderboardScore } = await import("../../../leaderboard");
+  await saveLeaderboardScore(popped);
+}
 
 export default function GameOver({ wave, text, onRetry, onAdRetry, onReset }) {
   const [confirming, setConfirming] = useState(false);
@@ -42,20 +53,20 @@ export default function GameOver({ wave, text, onRetry, onAdRetry, onReset }) {
   }, []);
 
   useEffect(() => {
-    if (hasRetry || adPending) {
+    if (isAndroid || hasRetry || adPending) {
       return undefined;
     }
 
-    let current = true;
+    let active = true;
 
-    saveLeaderboardScore(popped).catch(() => {
-      if (current) {
+    saveWebScore(popped).catch(() => {
+      if (active) {
         setScoreSaveFailed(true);
       }
     });
 
     return () => {
-      current = false;
+      active = false;
     };
   }, [adPending, hasRetry, popped]);
 
@@ -76,7 +87,7 @@ export default function GameOver({ wave, text, onRetry, onAdRetry, onReset }) {
   }
 
   function confirmRestart() {
-    saveLeaderboardScore(popped).catch((error) => {
+    saveWebScore(popped).catch((error) => {
       console.warn("Could not save Robot Defense score:", error?.code);
     });
 

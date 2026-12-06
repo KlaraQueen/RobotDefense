@@ -1,44 +1,31 @@
 import { useState } from "react";
-import { Capacitor, registerPlugin } from "@capacitor/core";
-import { signInForLeaderboard } from "../../../../leaderboard/googleSignIn";
+import { Capacitor } from "@capacitor/core";
 import { MenuButton, MenuLink } from "./styled";
-
-const RobotGoogleSignIn = registerPlugin("RobotGoogleSignIn");
-
-async function getNativeIdToken() {
-  const { idToken } = await RobotGoogleSignIn.signIn();
-
-  if (!idToken) {
-    throw new Error("missing-google-id-token");
-  }
-
-  return idToken;
-}
 
 export default function AccountMenuItem({ isSignedIn, text }) {
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  async function handleGoogleSignIn() {
+  async function signIn() {
     setPending(true);
     setFailed(false);
 
     try {
-      await signInForLeaderboard(
-        Capacitor.getPlatform() === "android" ? getNativeIdToken : undefined,
-      );
+      const { signInForLeaderboard } =
+        await import("../../../../leaderboard/googleSignIn");
+      await signInForLeaderboard();
     } catch (error) {
-      const cancelled =
-        error?.code === "SIGN_IN_CANCELLED" ||
-        error?.code === "auth/popup-closed-by-user";
-
-      if (!cancelled) {
+      if (error?.code !== "auth/popup-closed-by-user") {
         console.warn("Google sign-in failed:", error?.code ?? error?.name);
         setFailed(true);
       }
     } finally {
       setPending(false);
     }
+  }
+
+  if (Capacitor.getPlatform() === "android") {
+    return null;
   }
 
   if (isSignedIn) {
@@ -62,7 +49,7 @@ export default function AccountMenuItem({ isSignedIn, text }) {
       type="button"
       disabled={pending}
       aria-busy={pending}
-      onClick={handleGoogleSignIn}
+      onClick={signIn}
     >
       {label}
     </MenuButton>

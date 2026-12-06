@@ -48,7 +48,7 @@ export default function TopBar({
           <StatValue>{bestPopped}</StatValue>
         </Stat>
 
-        <Leaderboard popped={popped} />
+        <Leaderboard popped={popped} bestPopped={bestPopped} />
       </Stats>
 
       <Controls>

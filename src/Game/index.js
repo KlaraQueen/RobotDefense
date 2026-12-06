@@ -1,14 +1,22 @@
+import { lazy, Suspense } from "react";
+import { Capacitor } from "@capacitor/core";
 import islandBoard from "../data/islandBoard";
 import Board from "./Board";
 import { NativeScreen } from "./NativeLayout/styled";
-import useGameAuth from "./useGameAuth";
+
+const WebGame = lazy(() => import("./WebGame"));
+const isAndroid = Capacitor.getPlatform() === "android";
 
 export default function Game() {
-  const isSignedIn = useGameAuth();
-
   return (
     <NativeScreen>
-      <Board board={islandBoard} isSignedIn={isSignedIn} />
+      {isAndroid ? (
+        <Board board={islandBoard} />
+      ) : (
+        <Suspense fallback={null}>
+          <WebGame board={islandBoard} />
+        </Suspense>
+      )}
     </NativeScreen>
   );
 }

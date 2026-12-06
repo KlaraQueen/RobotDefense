@@ -1,40 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { saveLeaderboardScore } from "../../../../../leaderboard";
 
-const syncInterval = 5000;
+export const rankingRefreshMs = 5 * 60 * 1000;
 
 export default function useLiveScore(popped) {
   const highestSeen = useRef(0);
   const highestSynced = useRef(0);
   const lastAttempt = useRef(-Infinity);
-  const timer = useRef(null);
-  const saving = useRef(false);
-  const mounted = useRef(false);
-
+  const schedule = useRef(null);
   const [errorCode, setErrorCode] = useState(null);
 
   useEffect(() => {
-    mounted.current = true;
+    let active = true;
+    let saving = false;
+    let timer = null;
 
-    return () => {
-      mounted.current = false;
-      window.clearTimeout(timer.current);
-      timer.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!Number.isSafeInteger(popped) || popped < 0) {
-      return;
-    }
-
-    highestSeen.current = Math.max(highestSeen.current, popped);
-
-    function scheduleSave() {
+    function queue() {
       if (
-        !mounted.current ||
-        saving.current ||
-        timer.current !== null ||
+        !active ||
+        saving ||
+        timer !== null ||
         highestSeen.current <= highestSynced.current
       ) {
         return;
@@ -42,42 +27,51 @@ export default function useLiveScore(popped) {
 
       const delay = Math.max(
         0,
-        syncInterval - (performance.now() - lastAttempt.current),
+        rankingRefreshMs - (performance.now() - lastAttempt.current),
       );
 
-      timer.current = window.setTimeout(sync, delay);
+      timer = window.setTimeout(sync, delay);
     }
 
     async function sync() {
-      timer.current = null;
-      saving.current = true;
+      timer = null;
+      saving = true;
       lastAttempt.current = performance.now();
 
       const score = highestSeen.current;
-      let saved = false;
 
       try {
         await saveLeaderboardScore(score);
-        highestSynced.current = score;
-        saved = true;
+        highestSynced.current = Math.max(highestSynced.current, score);
 
-        if (mounted.current) {
+        if (active) {
           setErrorCode(null);
         }
       } catch (error) {
-        if (mounted.current) {
+        if (active) {
           setErrorCode(error?.code ?? "unknown");
         }
       } finally {
-        saving.current = false;
-
-        if (saved) {
-          scheduleSave();
-        }
+        saving = false;
+        queue();
       }
     }
 
-    scheduleSave();
+    schedule.current = queue;
+    queue();
+
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      schedule.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (Number.isSafeInteger(popped) && popped > highestSeen.current) {
+      highestSeen.current = popped;
+      schedule.current?.();
+    }
   }, [popped]);
 
   return errorCode;
