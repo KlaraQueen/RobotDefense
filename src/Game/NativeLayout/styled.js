@@ -8,14 +8,17 @@ import {
 import { Bar, Controls, Stats } from "../Board/GameHud/TopBar/styled";
 import { sidePanelLayout } from "./layout";
 
-export const NativeScreen = styled.main`
+export const NativeScreen = styled.main.attrs({
+  style: {
+    position: "fixed",
+    inset: 0,
+    display: "grid",
+    placeItems: "center",
+    overflow: "hidden",
+  },
+})`
   --game-hud-height: 56px;
 
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
   container-type: size;
   background: ${({ theme }) => theme.colors.board.backdrop};
 
@@ -27,7 +30,6 @@ export const NativeScreen = styled.main`
     );
 
     display: block;
-    width: var(--board-width);
     height: calc(var(--board-width) * 9 / 16);
     max-width: none;
     margin: var(--top-bar-height) 0 0;

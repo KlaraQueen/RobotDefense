@@ -7,6 +7,8 @@ export const Island = styled.section.attrs({
   style: {
     position: "relative",
     boxSizing: "border-box",
+    aspectRatio: "16 / 9",
+    width: "var(--board-width, min(100vw, calc(100vh * 16 / 9)))",
   },
 })`
   --top-bar-height: 56px;
@@ -16,7 +18,6 @@ export const Island = styled.section.attrs({
     1440px
   );
 
-  width: var(--board-width);
   height: calc(var(--board-width) * 9 / 16);
   margin-block-start: var(--top-bar-height);
   overflow: visible;
@@ -86,7 +87,7 @@ export const BuildSpot = styled.button.attrs(({ $x, $y }) => ({
   }
 `;
 
-export const RotateNotice = styled.p`
+export const RotateNotice = styled.p.attrs({ hidden: true })`
   display: none;
   margin: 0;
   padding: 16px;
