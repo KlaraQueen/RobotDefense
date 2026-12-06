@@ -1,0 +1,64 @@
+:where(main:has(> .robot-defense-island)) {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  container-type: size;
+}
+
+.robot-defense-island {
+  --top-bar-height: 56px;
+
+  position: relative;
+  box-sizing: border-box;
+  inline-size: min(
+    100cqw,
+    calc(max(0px, 100cqh - var(--top-bar-height)) * 16 / 9),
+    1440px
+  );
+  aspect-ratio: 16 / 9;
+  margin-block-start: var(--top-bar-height);
+  overflow: visible;
+}
+
+.robot-defense-board-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: fill;
+  border-radius: inherit;
+  pointer-events: none;
+  user-select: none;
+}
+
+.robot-defense-build-spot {
+  position: absolute;
+  left: var(--spot-x);
+  top: var(--spot-y);
+  display: block;
+  box-sizing: border-box;
+  inline-size: max(28px, 6%);
+  block-size: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+}
+
+.robot-defense-build-spot > img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  pointer-events: none;
+}
+
+.robot-defense-rotate-notice {
+  display: none;
+}

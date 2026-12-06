@@ -1,22 +1,13 @@
 import styled from "styled-components";
 import Button from "../../components/Button";
+import "./board.css";
 
 const portraitPhone =
   "(orientation: portrait) and (max-width: 760px) and (pointer: coarse)";
 
-export const Island = styled.section`
-  --top-bar-height: 56px;
-
-  position: relative;
-  box-sizing: border-box;
-  inline-size: min(
-    100cqw,
-    calc((100cqh - var(--top-bar-height)) * 16 / 9),
-    1440px
-  );
-  aspect-ratio: 16 / 9;
-  margin-block-start: var(--top-bar-height);
-  overflow: visible;
+export const Island = styled.section.attrs({
+  className: "robot-defense-island",
+})`
   border-radius: 0 0 ${({ theme }) => theme.radii.board}
     ${({ theme }) => theme.radii.board};
   background: ${({ theme }) => theme.colors.board.grass};
@@ -27,28 +18,18 @@ export const Island = styled.section`
   }
 `;
 
-export const BoardImage = styled.img`
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: fill;
-  border-radius: inherit;
-  pointer-events: none;
-  user-select: none;
-`;
+export const BoardImage = styled.img.attrs({
+  className: "robot-defense-board-image",
+})``;
 
-export const BuildSpot = styled(Button)`
-  position: absolute;
-  left: ${({ $x }) => $x}%;
-  top: ${({ $y }) => $y}%;
-  width: max(28px, 6%);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  border: 0;
+export const BuildSpot = styled(Button).attrs(({ $x, $y }) => ({
+  className: "robot-defense-build-spot",
+  style: {
+    "--spot-x": `${$x}%`,
+    "--spot-y": `${$y}%`,
+  },
+}))`
   border-radius: ${({ theme }) => theme.radii.round};
-  background: transparent;
 
   @media (hover: hover) {
     &:hover {
@@ -61,8 +42,9 @@ export const BuildSpot = styled(Button)`
   }
 `;
 
-export const RotateNotice = styled.p`
-  display: none;
+export const RotateNotice = styled.p.attrs({
+  className: "robot-defense-rotate-notice",
+})`
   margin: 0;
   padding: 16px;
   text-align: center;
