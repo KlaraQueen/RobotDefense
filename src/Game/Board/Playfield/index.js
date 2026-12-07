@@ -1,4 +1,5 @@
 import Balloons from "../../Balloons";
+import BalloonLayer from "../../Balloons/BalloonLayer";
 import PlacedRobot from "../../Robots/PlacedRobot";
 import SpringShot from "../../Robots/SpringRobot/SpringShot";
 import { BoardImage, BuildSpot } from "../styled";
@@ -47,9 +48,7 @@ export default function Playfield({
         );
       })}
 
-      {wave.balloons.map((balloon) => (
-        <Balloons key={`balloon-${balloon.id}`} position={balloon} />
-      ))}
+      <BalloonLayer balloons={wave.balloons} />
 
       {wave.bursts.map((burst) => (
         <Balloons key={`burst-${burst.id}`} burst={burst} />
