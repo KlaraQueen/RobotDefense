@@ -2,7 +2,6 @@ import { advanceSimulation } from "./simulation";
 
 const simulationStep = 1000 / 120;
 const maxFrameDelta = 50;
-const renderInterval = 1000 / 30;
 
 export function stopFrame(frameRef) {
   if (frameRef.current !== null) {
@@ -21,20 +20,19 @@ export function startWaveFrames({
   onState,
 }) {
   let previousTime;
-  let nextRenderTime;
   let pendingTime = 0;
-  let stateToRender;
 
   function frame(time) {
     if (shouldPause()) {
       previousTime = time;
-      nextRenderTime = undefined;
       frameRef.current = requestAnimationFrame(frame);
       return;
     }
 
+    let nextState;
+
     if (previousTime === undefined) {
-      stateToRender = advanceSimulation(simulation, island, 0, checkpoint);
+      nextState = advanceSimulation(simulation, island, 0, checkpoint);
     } else {
       const realDelta = Math.min(time - previousTime, maxFrameDelta);
       pendingTime += realDelta * getSpeed();
@@ -42,14 +40,17 @@ export function startWaveFrames({
       while (pendingTime >= simulationStep) {
         pendingTime -= simulationStep;
 
-        stateToRender = advanceSimulation(
+        const isLastStepThisFrame = pendingTime < simulationStep;
+
+        nextState = advanceSimulation(
           simulation,
           island,
           simulationStep,
           checkpoint,
+          isLastStepThisFrame,
         );
 
-        if (!stateToRender.running) {
+        if (nextState?.running === false) {
           break;
         }
       }
@@ -57,25 +58,10 @@ export function startWaveFrames({
 
     previousTime = time;
 
-    if (stateToRender?.running === false) {
-      frameRef.current = null;
-      onState(stateToRender);
-      return;
-    }
+    frameRef.current =
+      nextState?.running === false ? null : requestAnimationFrame(frame);
 
-    frameRef.current = requestAnimationFrame(frame);
-
-    if (
-      stateToRender &&
-      (nextRenderTime === undefined || time >= nextRenderTime)
-    ) {
-      nextRenderTime =
-        nextRenderTime === undefined
-          ? time + renderInterval
-          : Math.max(time, nextRenderTime + renderInterval);
-
-      const nextState = stateToRender;
-      stateToRender = undefined;
+    if (nextState) {
       onState(nextState);
     }
   }

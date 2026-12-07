@@ -103,7 +103,13 @@ function moveBalloons(simulation) {
   return false;
 }
 
-export function advanceSimulation(simulation, island, gameDelta, checkpoint) {
+export function advanceSimulation(
+  simulation,
+  island,
+  gameDelta,
+  checkpoint,
+  captureState = true,
+) {
   simulation.elapsed += gameDelta;
   releaseBalloons(simulation);
 
@@ -118,6 +124,11 @@ export function advanceSimulation(simulation, island, gameDelta, checkpoint) {
     simulation.released === simulation.balloonQueue.length &&
     simulation.active.size === 0 &&
     simulation.bursts.length === 0;
+  const running = !gameOver && !completed;
+
+  if (running && !captureState) {
+    return null;
+  }
 
   return {
     wave: checkpoint.wave,
@@ -128,7 +139,7 @@ export function advanceSimulation(simulation, island, gameDelta, checkpoint) {
     released: simulation.released,
     angles: { ...simulation.angles },
     canRepeat: checkpoint.retriesLeft > 0,
-    running: !gameOver && !completed,
+    running,
     completed,
     gameOver,
     balloons: gameOver
