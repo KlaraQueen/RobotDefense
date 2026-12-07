@@ -1,14 +1,16 @@
 import styled from "styled-components";
 
-const Projectile = styled.div.attrs(({ $x, $y, $angle }) => ({
-  style: {
-    left: `${$x}%`,
-    top: `${$y}%`,
-    transform: `translate(-50%, -50%) rotate(${
-      Number.isFinite($angle) ? $angle : 0
-    }deg)`,
-  },
-}))`
+const Projectile = styled.div.attrs(({ $x, $y, $angle }) => {
+  const angle = Number.isFinite($angle) ? $angle : 0;
+
+  return {
+    style: {
+      left: Number.isFinite($x) ? `${$x}%` : undefined,
+      top: Number.isFinite($y) ? `${$y}%` : undefined,
+      transform: `translate(-50%, -50%) rotate(${angle}deg)`,
+    },
+  };
+})`
   position: absolute;
   z-index: 2;
   box-sizing: border-box;
