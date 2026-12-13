@@ -1,1 +1,2 @@
-export default { finale: true };
+const round = { finale: true };
+export default round;
