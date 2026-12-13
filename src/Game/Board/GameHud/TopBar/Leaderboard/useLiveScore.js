@@ -1,78 +1,80 @@
 import { useEffect, useRef, useState } from "react";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "../../../../../firebase";
 import { saveLeaderboardScore } from "../../../../../leaderboard";
 
 export const rankingRefreshMs = 5 * 60 * 1000;
 
 export default function useLiveScore(popped) {
-  const highestSeen = useRef(0);
-  const highestSynced = useRef(0);
-  const lastAttempt = useRef(-Infinity);
-  const schedule = useRef(null);
+  const latest = useRef(0);
   const [errorCode, setErrorCode] = useState(null);
 
   useEffect(() => {
+    let owner;
     let active = true;
     let saving = false;
-    let timer = null;
-
-    function queue() {
-      if (
-        !active ||
-        saving ||
-        timer !== null ||
-        highestSeen.current <= highestSynced.current
-      ) {
-        return;
+    let synced = 0;
+    let pending = 0;
+    const key = (uid) => `rd.pending.v1.${uid || "guest"}`;
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      const uid = user?.uid ?? null;
+      if (uid === owner) return;
+      if (owner !== undefined && !(owner === null && user?.isAnonymous)) {
+        latest.current = 0;
+        pending = 0;
+        synced = 0;
       }
-
-      const delay = Math.max(
-        0,
-        rankingRefreshMs - (performance.now() - lastAttempt.current),
-      );
-
-      timer = window.setTimeout(sync, delay);
+      owner = uid;
+      try {
+        pending = Math.max(pending, Number(localStorage.getItem(key(uid))) || 0);
+      } catch {
+        // Private browsing may disable storage.
+      }
+    });
+    function remember() {
+      if (owner === undefined) return;
+      pending = Math.max(pending, latest.current);
+      try {
+        if (pending > synced) localStorage.setItem(key(owner), String(pending));
+      } catch {
+        // Continue in memory.
+      }
     }
-
-    async function sync() {
-      timer = null;
+    const timer = window.setInterval(async () => {
+      if (saving || owner === undefined || (auth.currentUser?.uid ?? null) !== owner) return;
+      remember();
+      if (pending <= synced) return;
+      const score = pending;
+      const uid = owner;
       saving = true;
-      lastAttempt.current = performance.now();
-
-      const score = highestSeen.current;
-
       try {
         await saveLeaderboardScore(score);
-        highestSynced.current = Math.max(highestSynced.current, score);
-
-        if (active) {
-          setErrorCode(null);
+        if (!active || (uid !== owner && !(uid === null && auth.currentUser?.isAnonymous))) return;
+        synced = score;
+        setErrorCode(null);
+        try {
+          if (Number(localStorage.getItem(key(uid))) <= score) localStorage.removeItem(key(uid));
+        } catch {
+          // A repeated transaction only updates higher records.
         }
       } catch (error) {
-        if (active) {
-          setErrorCode(error?.code ?? "unknown");
-        }
+        if (active) setErrorCode(error?.code ?? "unknown");
       } finally {
         saving = false;
-        queue();
       }
-    }
-
-    schedule.current = queue;
-    queue();
-
+    }, 60000);
+    window.addEventListener("pagehide", remember);
     return () => {
+      remember();
       active = false;
-      window.clearTimeout(timer);
-      schedule.current = null;
+      unsubscribe();
+      window.clearInterval(timer);
+      window.removeEventListener("pagehide", remember);
     };
   }, []);
 
   useEffect(() => {
-    if (Number.isSafeInteger(popped) && popped > highestSeen.current) {
-      highestSeen.current = popped;
-      schedule.current?.();
-    }
+    if (Number.isSafeInteger(popped)) latest.current = Math.max(latest.current, popped);
   }, [popped]);
-
   return errorCode;
 }

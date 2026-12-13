@@ -1,3 +1,5 @@
+import { useEnglish } from "../../../../Language";
+import RankDialog from "./RankDialog";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { onIdTokenChanged } from "firebase/auth";
 import {
@@ -13,13 +15,12 @@ import {
 import { auth } from "../../../../../firebase";
 import { leaderboard } from "../../../../../leaderboard";
 import { changeLeaderboardNickname } from "../../../../../leaderboard/nickname";
-import { getTopRows, sampleRows } from "../../../../../leaderboard/sampleRows";
+import { getTopRows, topBots, countAhead } from "../../../../../leaderboard/sampleRows";
 import RankingRows from "./RankingRows";
 import {
   NameField,
   NameForm,
   NameLabel,
-  Panel,
   RankButton,
   RankingSection,
   SaveNameButton,
@@ -63,7 +64,7 @@ export default function WebRanking({ popped }) {
   const [nameError, setNameError] = useState(null);
 
   const saveError = useLiveScore(popped);
-  const english = document.documentElement.lang === "en";
+  const english = useEnglish();
   const uid = identity?.uid;
   const myEntry = personal?.uid === uid ? personal : null;
   const position = myEntry?.position;
@@ -104,9 +105,7 @@ export default function WebRanking({ popped }) {
         const { nickname, bestPopped } = snapshot.data();
         const ahead = query(leaderboard, where("bestPopped", ">", bestPopped));
         const count = await getCountFromServer(ahead);
-        const sampleAhead = sampleRows.filter(
-          (entry) => entry.bestPopped > bestPopped,
-        ).length;
+        const sampleAhead = countAhead(bestPopped);
 
         if (active) {
           setPersonal({
@@ -142,12 +141,13 @@ export default function WebRanking({ popped }) {
     let timer;
 
     async function refreshTop() {
-      topFetchedAt.current = performance.now();
+      
 
       try {
         const snapshot = await getDocsFromServer(topPlayers);
 
         if (active) {
+          topFetchedAt.current = performance.now();
           setPlayers(
             snapshot.docs.map((entry) => ({ id: entry.id, ...entry.data() })),
           );
@@ -202,7 +202,7 @@ export default function WebRanking({ popped }) {
   }
 
   const rows = useMemo(
-    () => getTopRows([...players, ...sampleRows]),
+    () => getTopRows([...players, ...topBots]),
     [players],
   );
 
@@ -216,18 +216,18 @@ export default function WebRanking({ popped }) {
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((previous) => !previous)}
       >
-        {label} {position ? `#${position}` : "—"}
-        {open ? " ▴" : " ▾"}
+        {english ? "Leaderboard" : "Ranking"} {position ? `#${position}` : "—"}
+        
       </RankButton>
 
       {open && (
-        <Panel id={panelId} aria-label={label}>
+        <RankDialog id={panelId} label={label} dismiss={() => setOpen(false)}>
           <RankingRows rows={rows} playerId={uid} />
 
           <Status>
             {english
-              ? "Leaderboard updates every 5 minutes."
-              : "Ranking aktualizuje się co 5 minut."}
+              ? "New records sync every minute. Top 100 refreshes every 5 min."
+              : "Nowe rekordy wysyłamy co minutę. Top 100 odświeżamy co 5 min."}
           </Status>
 
           {myEntry && (
@@ -284,7 +284,7 @@ export default function WebRanking({ popped }) {
               {readError})
             </Status>
           )}
-        </Panel>
+        </RankDialog>
       )}
     </RankingSection>
   );

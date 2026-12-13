@@ -16,8 +16,8 @@ function RankingRows({ rows, playerId }) {
           $current={!entry.sample && entry.id === playerId}
         >
           <PlayerPosition>#{entry.position}</PlayerPosition>
-          <PlayerName>{entry.nickname}</PlayerName>
-          <Score>{entry.bestPopped}</Score>
+          <PlayerName title={entry.nickname}>{entry.nickname}</PlayerName>
+          <Score>{entry.bestPopped.toLocaleString()}</Score>
         </RankingRow>
       ))}
     </RankingList>

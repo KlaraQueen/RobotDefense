@@ -1,3 +1,4 @@
+import { useEnglish } from "./Language";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { onIdTokenChanged } from "firebase/auth";
 import styled from "styled-components";
@@ -9,6 +10,12 @@ import {
 } from "./Save/robotDefenseSave";
 
 const SaveStatus = styled.p`
+  &[data-sync] {
+    position:absolute; inset:0 0 auto; z-index:10;
+    background:#13333b; color:#ffe4a3; font-size:12px;
+    max-height:40px; box-sizing:border-box; overflow:auto;
+    padding:4px; overflow-wrap:anywhere;
+  }
   margin: 0;
   padding: 12px;
   text-align: center;
@@ -61,6 +68,7 @@ export default function WebGame({ board }) {
           return;
         }
 
+        if (save.localOnly) setSaveError(save);
         setInitialSave(save);
         setLoaded(true);
       } catch {
@@ -77,28 +85,46 @@ export default function WebGame({ board }) {
     };
   }, []);
 
-  const onWaveCompleted = useCallback((snapshot) => {
-    const user = auth.currentUser;
+  const retry = useRef(null);
+  const latest = useRef(0);
+  const onWaveCompleted = useCallback((snapshot, user = auth.currentUser) => {
 
     if (!user || user.isAnonymous) {
       return;
     }
 
+    const sequence = ++latest.current;
+    retry.current = null;
     saveQueue.current = saveQueue.current
       .then(async () => {
         if (auth.currentUser?.uid !== user.uid) {
           return;
         }
 
-        await saveCompletedWave(user, snapshot);
-        setSaveError(false);
+        const result = await saveCompletedWave(user, snapshot);
+        if (sequence !== latest.current || auth.currentUser?.uid !== user.uid) return;
+        retry.current = result?.localOnly ? { user, snapshot } : null;
+        setSaveError(result?.localOnly ? result : false);
       })
-      .catch(() => {
-        setSaveError(true);
+      .catch((error) => {
+        if (sequence !== latest.current || auth.currentUser?.uid !== user.uid) return;
+        retry.current = { user, snapshot };
+        setSaveError({ reason: error.code || "unknown" });
       });
   }, []);
 
-  const english = document.documentElement.lang === "en";
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const job = retry.current;
+      if (job && auth.currentUser?.uid === job.user.uid) {
+        retry.current = null;
+        onWaveCompleted(job.snapshot, job.user);
+      }
+    }, 60000);
+    return () => window.clearInterval(timer);
+  }, [onWaveCompleted]);
+
+  const english = useEnglish();
 
   if (!loaded) {
     if (!loadError) {
@@ -146,10 +172,11 @@ export default function WebGame({ board }) {
   return (
     <>
       {saveError && (
-        <SaveStatus role="alert">
-          {english
-            ? "Could not save your progress."
-            : "Nie udało się zapisać postępu na koncie."}
+        <SaveStatus role="alert" data-sync="true">
+          {saveError.localOnly
+            ? (english ? "Local save only. Account not synced." : "Zapis lokalny. Brak synchronizacji z kontem.")
+            : (english ? "Save failed. Retrying shortly." : "Błąd zapisu. Ponowimy próbę.")}
+          {saveError.reason && " (" + saveError.reason + ")"}
         </SaveStatus>
       )}
 

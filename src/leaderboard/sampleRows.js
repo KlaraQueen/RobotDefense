@@ -1,16 +1,30 @@
 import { sampleNames } from "./names";
 
-export const sampleRows = sampleNames.map((nickname, index) => {
-  const scoreIndex = (index * 73 + 41) % sampleNames.length;
-  const progression = scoreIndex / Math.max(1, sampleNames.length - 1);
-
+const size = 1000;
+export const sampleRows = Array.from({ length: size }, (_, index) => {
+  const num = (index * 7919 + 173) % size;
+  const name = sampleNames[num % sampleNames.length];
+  const suffix = String(num).padStart(3, "0");
   return {
-    id: `sample-${index}`,
-    nickname,
-    bestPopped: 8 + Math.round(progression ** 3 * 12300),
+    id: `sample-${String(index).padStart(3, "0")}`,
+    nickname: `${name.slice(0, 15)}${suffix}`,
+    bestPopped: 8 + Math.round(31992 * (1 - index / (size - 1)) ** 3),
     sample: true,
+    bot: true,
   };
 });
+export const topBots = sampleRows.slice(0, 100);
+
+export function countAhead(score) {
+  let lo = 0;
+  let hi = size;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (sampleRows[mid].bestPopped > score) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
 
 export function getTopRows(entries) {
   const sorted = [...entries].sort(

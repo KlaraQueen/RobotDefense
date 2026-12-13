@@ -6,6 +6,13 @@ export const Ring = styled.section`
   --ring-radius: calc(var(--action-size) + 10px);
   --ring-edge: calc(var(--ring-radius) + var(--action-size) / 2 + 8px);
 
+  @media (max-width: 500px) {
+    && {
+      --action-size:clamp(42px,calc(var(--board-width) * .17 - 10px),62px);
+      --ring-radius:calc(var(--action-size) + 10px);
+    }
+  }
+
   position: absolute;
   z-index: 4;
   inset-inline-start: ${({ $x }) =>

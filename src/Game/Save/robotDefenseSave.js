@@ -25,51 +25,85 @@ function getSaveRef(user) {
   );
 }
 
-export async function loadRobotDefenseSave(user) {
-  const snapshot = await getDocFromServer(getSaveRef(user));
+const key = (user) => "rd.checkpoint.v30." + user.uid;
 
-  if (!snapshot.exists()) return null;
-  const save = snapshot.data();
-  if (save.campaignFormat !== 30) {
+function readLocal(user) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key(user)));
+    return data?.checkpoint?.campaignFormat === 30 && Number.isSafeInteger(data.round)
+      ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function loadRobotDefenseSave(user) {
+  const ref = getSaveRef(user);
+  const local = readLocal(user);
+  let snapshot;
+  try {
+    snapshot = await getDocFromServer(ref);
+  } catch (error) {
+    if (local) return { ...local, localOnly: true, reason: error.code };
+    throw error;
+  }
+  const save = snapshot.exists() ? snapshot.data() : null;
+  if (save && save.campaignFormat !== 30 && save.checkpoint?.campaignFormat !== 30) {
     const old = Math.max(0, save.round - 1);
     save.round = old >= 340 ? 511 + old - 340 : 1 + Math.floor(old / 20) * 30 + old % 20;
+  }
+  if (local && (!save || local.round > save.round ||
+    (local.round === save.round && local.score > save.score))) {
+    return { ...local, localOnly: true };
   }
   return save;
 }
 
-export async function saveCompletedWave(
-  user,
-  { wave, placements, unlockedShips },
-) {
-  if (!wave.completed || wave.running || wave.gameOver) {
-    return null;
-  }
-
-  const saveRef = getSaveRef(user);
-  const completedWave = {
-    campaignFormat: 30,
+export async function saveCompletedWave(user, { wave, placements, unlockedShips }) {
+  if (!wave.completed || wave.running || wave.gameOver) return null;
+  const ref = getSaveRef(user);
+  const data = JSON.parse(JSON.stringify({
     round: wave.wave + 1,
     coins: wave.coins,
     score: wave.popped,
     checkpoint: {
+      campaignFormat: 30,
       escaped: wave.escaped,
-      placements,
-      unlockedShips,
-      angles: wave.angles,
+      placements: placements ?? {},
+      unlockedShips: unlockedShips ?? [],
+      angles: wave.angles ?? {},
     },
-  };
-
-  return runTransaction(saveRef.firestore, async (transaction) => {
-    const snapshot = await transaction.get(saveRef);
-    const previous = snapshot.exists() ? snapshot.data() : null;
-
-    const save = {
-      ...completedWave,
-      bestScore: Math.max(previous?.bestScore ?? 0, completedWave.score),
-      version: (previous?.version ?? 0) + 1,
-    };
-
-    transaction.set(saveRef, save);
-    return save;
-  });
+  }));
+  let backedUp = false;
+  try {
+    localStorage.setItem(key(user), JSON.stringify(data));
+    backedUp = true;
+  } catch {
+    // The account save can still succeed without browser storage.
+  }
+  try {
+    const result = await runTransaction(ref.firestore, async (transaction) => {
+      const snapshot = await transaction.get(ref);
+      getSaveRef(user);
+      const previous = snapshot.exists() ? snapshot.data() : null;
+      const save = {
+        ...data,
+        bestScore: Math.max(previous?.bestScore ?? 0, data.score),
+        version: (previous?.version ?? 0) + 1,
+      };
+      transaction.set(ref, save);
+      return save;
+    });
+    try {
+      if (localStorage.getItem(key(user)) === JSON.stringify(data)) {
+        localStorage.removeItem(key(user));
+      }
+    } catch {
+      // The server already acknowledged this checkpoint.
+    }
+    return result;
+  } catch (error) {
+    if (backedUp) return { localOnly: true, reason: error.code };
+    throw error;
+  }
 }

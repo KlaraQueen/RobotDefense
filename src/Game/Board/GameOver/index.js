@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Capacitor } from "@capacitor/core";
 import ResetConfirmation from "../ResetConfirmation";
 import { chanceLimit, retryLimit } from "../useWave";
 import {
@@ -16,28 +15,14 @@ import {
   WaveLabel,
 } from "./styled";
 
-const isAndroid = Capacitor.getPlatform() === "android";
-
-async function saveWebScore(popped) {
-  if (isAndroid || !Number.isSafeInteger(popped) || popped <= 0) {
-    return;
-  }
-
-  const { saveLeaderboardScore } = await import("../../../leaderboard");
-  await saveLeaderboardScore(popped);
-}
-
 export default function GameOver({ wave, text, onRetry, onAdRetry, onReset }) {
   const [confirming, setConfirming] = useState(false);
   const [adFailed, setAdFailed] = useState(false);
-  const [scoreSaveFailed, setScoreSaveFailed] = useState(false);
   const dialogRef = useRef(null);
   const titleId = useId();
   const descriptionId = useId();
 
-  const { adPending, canAdRetry, canRepeat, popped } = wave;
-  const hasRetry = canAdRetry || canRepeat;
-
+  const { adPending, canAdRetry, canRepeat } = wave;
   useEffect(() => {
     const dialog = dialogRef.current;
 
@@ -51,24 +36,6 @@ export default function GameOver({ wave, text, onRetry, onAdRetry, onReset }) {
       }
     };
   }, []);
-
-  useEffect(() => {
-    if (isAndroid || hasRetry || adPending) {
-      return undefined;
-    }
-
-    let active = true;
-
-    saveWebScore(popped).catch(() => {
-      if (active) {
-        setScoreSaveFailed(true);
-      }
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [adPending, hasRetry, popped]);
 
   function handleCancel(event) {
     event.preventDefault();
@@ -87,10 +54,6 @@ export default function GameOver({ wave, text, onRetry, onAdRetry, onReset }) {
   }
 
   function confirmRestart() {
-    saveWebScore(popped).catch((error) => {
-      console.warn("Could not save Robot Defense score:", error?.code);
-    });
-
     onReset();
   }
 
@@ -136,14 +99,6 @@ export default function GameOver({ wave, text, onRetry, onAdRetry, onReset }) {
 
             {adFailed && (
               <Description role="status">{text.adRetryFailed}</Description>
-            )}
-
-            {scoreSaveFailed && (
-              <Description role="status">
-                {document.documentElement.lang === "en"
-                  ? "Could not save your score to the leaderboard."
-                  : "Nie udało się zapisać wyniku w rankingu."}
-              </Description>
             )}
 
             <Actions>

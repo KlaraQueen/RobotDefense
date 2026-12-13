@@ -14,17 +14,7 @@ export const leaderboard = collection(
   "robotDefenseLeaderboard",
 );
 
-export const bots = sampleNames.map((nickname, index) => {
-  const scoreIndex = (index * 73 + 41) % sampleNames.length;
-
-  return {
-    id: `sample-${index}`,
-    nickname,
-    bestPopped:
-      8 + Math.round((scoreIndex / (sampleNames.length - 1)) ** 3 * 12300),
-    bot: true,
-  };
-});
+export { sampleRows as bots } from "./sampleRows";
 
 let guestSignIn;
 let activeSaves = 0;

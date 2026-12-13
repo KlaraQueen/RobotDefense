@@ -1,8 +1,10 @@
+import { useEnglish } from "../../../../Language";
+import RankDialog from "./RankDialog";
 import { useId, useMemo, useState } from "react";
 import { sampleNames } from "../../../../../leaderboard/names";
-import { getTopRows, sampleRows } from "../../../../../leaderboard/sampleRows";
+import { getTopRows, topBots, countAhead } from "../../../../../leaderboard/sampleRows";
 import RankingRows from "./RankingRows";
-import { Panel, RankButton, RankingSection, Status } from "./styled";
+import { RankButton, RankingSection, Status } from "./styled";
 
 const nicknameKey = "monkey-defense.local-nickname";
 const localPlayerId = "local-player";
@@ -28,11 +30,11 @@ export default function LocalRanking({ bestPopped = 0 }) {
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const [nickname] = useState(readNickname);
-  const english = document.documentElement.lang === "en";
+  const english = useEnglish();
   const label = english ? "Local ranking" : "Ranking lokalny";
   const position =
     bestPopped > 0
-      ? 1 + sampleRows.filter((entry) => entry.bestPopped > bestPopped).length
+      ? 1 + countAhead(bestPopped)
       : null;
 
   const rows = useMemo(() => {
@@ -41,7 +43,7 @@ export default function LocalRanking({ bestPopped = 0 }) {
     }
 
     const player = { id: localPlayerId, nickname, bestPopped };
-    return getTopRows(bestPopped > 0 ? [...sampleRows, player] : sampleRows);
+    return getTopRows(bestPopped > 0 ? [...topBots, player] : topBots);
   }, [bestPopped, nickname, open]);
 
   function toggle() {
@@ -64,12 +66,12 @@ export default function LocalRanking({ bestPopped = 0 }) {
         aria-controls={open ? panelId : undefined}
         onClick={toggle}
       >
-        {label} {position ? `#${position}` : "—"}
-        {open ? " ▴" : " ▾"}
+        {english ? "Leaderboard" : "Ranking"} {position ? `#${position}` : "—"}
+        
       </RankButton>
 
       {open && (
-        <Panel id={panelId} aria-label={label}>
+        <RankDialog id={panelId} label={label} dismiss={() => setOpen(false)}>
           {position && (
             <Status>
               {english ? "Your place" : "Twoje miejsce"} #{position}
@@ -81,7 +83,7 @@ export default function LocalRanking({ bestPopped = 0 }) {
           )}
 
           <RankingRows rows={rows} playerId={localPlayerId} />
-        </Panel>
+        </RankDialog>
       )}
     </RankingSection>
   );

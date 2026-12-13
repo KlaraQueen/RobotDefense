@@ -16,6 +16,7 @@ export function useGameLanguage() {
 
   useEffect(() => {
     document.documentElement.lang = language;
+    window.dispatchEvent(new Event("rd-language"));
 
     try {
       window.localStorage.setItem(storageKey, language);
@@ -38,4 +39,14 @@ export function useGameLanguage() {
     text: translations[language],
     toggleLanguage,
   };
+}
+
+export function useEnglish() {
+  const [english, setEnglish] = useState(() => readLanguage() === "en");
+  useEffect(() => {
+    const update = () => setEnglish(document.documentElement.lang === "en");
+    window.addEventListener("rd-language", update);
+    return () => window.removeEventListener("rd-language", update);
+  }, []);
+  return english;
 }
