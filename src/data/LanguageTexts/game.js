@@ -26,7 +26,7 @@ export const pl = {
   gameOver: "Koniec gry",
   gameOverDescription: "Wszystkie szanse zostały wykorzystane.",
   retriesLeft: "Pozostałe powtórki",
-  rotatePhone: "Obróć telefon, żeby zobaczyć całą planszę.",
+  rotatePhone: "Obróć telefon poziomo, żeby zagrać.",
   startTrial: "Rozpocznij próbę",
   trialRunning: "Próba trwa…",
 };
@@ -59,7 +59,7 @@ export const en = {
   gameOver: "Game over",
   gameOverDescription: "You've run out of chances.",
   retriesLeft: "Retries left",
-  rotatePhone: "Rotate your phone to see the whole board.",
+  rotatePhone: "Rotate your phone to landscape to play.",
   startTrial: "Start trial",
   trialRunning: "Trial in progress…",
 };

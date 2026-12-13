@@ -13,16 +13,16 @@ function getBalloonSize(layers) {
 
 export const ArmoredShell = styled(Balloon).attrs(
   ({ theme, $color, $layers = 1, $vip }) => {
-    const size = getBalloonSize($layers);
+    const size = $vip ? 2.65 : getBalloonSize($layers);
 
     return {
       style: {
         "--balloon-size": `clamp(${14 * size}px, ${2.5 * size}%, ${34 * size}px)`,
         "--balloon-color": $vip
-          ? theme.colors.status.coins
+          ? "#51118c"
           : theme.colors.balloons[$color],
         "--balloon-rim": $vip
-          ? theme.colors.hud.startBorder
+          ? "#ffda65"
           : theme.colors.hud.highlight,
       },
     };
@@ -71,7 +71,7 @@ export const VipLabel = styled.span`
   transform: translateX(-50%);
   border-radius: ${({ theme }) => theme.radii.control};
   background: ${({ theme }) => theme.colors.hud.menuBottom};
-  color: ${({ theme }) => theme.colors.hud.startBorder};
+  color: ${({ theme }) => "#ffda65"};
   font-size: clamp(0.5rem, 1.35vh, 0.72rem);
   font-weight: 900;
   line-height: 1.15;

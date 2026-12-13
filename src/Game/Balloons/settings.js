@@ -6,7 +6,7 @@ export const balloonTypes = {
   fast: { speed: 1.55, layers: 1 },
   armoredFour: { speed: 1.15, layers: 4 },
   armoredFive: { speed: 1.25, layers: 5 },
-  vip: { speed: 1.1, layers: 10 },
+  vip: { speed: 0.8, layers: 7 },
 };
 
 export function getBalloonLayers(type, wave) {

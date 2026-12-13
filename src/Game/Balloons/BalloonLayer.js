@@ -89,25 +89,28 @@ function createSprite({
   if (vip) {
     ctx.shadowColor = "transparent";
 
-    const fontSize = Math.round(Math.max(8, Math.min(12, width * 0.24)));
-    const labelY = height * 0.74;
-
-    ctx.font = `900 ${fontSize}px system-ui, sans-serif`;
+    ctx.lineWidth = Math.max(1.6, width * 0.045);
+    ctx.strokeStyle = "#ffda65";
+    ctx.stroke();
+    ctx.save();
+    ctx.scale(width, height);
+    ctx.fillStyle = "#ffe27e";
+    ctx.beginPath();
+    ctx.moveTo(.27, .29);
+    ctx.lineTo(.40, .36);
+    ctx.lineTo(.50, .20);
+    ctx.lineTo(.60, .36);
+    ctx.lineTo(.73, .29);
+    ctx.lineTo(.67, .46);
+    ctx.lineTo(.33, .46);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    ctx.font = "900 " + Math.round(width * .32) + "px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-
-    const labelWidth = ctx.measureText("VIP").width + 6;
-
-    ctx.fillStyle = edge;
-    ctx.fillRect(
-      (width - labelWidth) / 2,
-      labelY - (fontSize + 4) / 2,
-      labelWidth,
-      fontSize + 4,
-    );
-
     ctx.fillStyle = labelColor;
-    ctx.fillText("VIP", width / 2, labelY);
+    ctx.fillText("VIP", width / 2, height * .64, width * .78);
   }
 
   return { sprite, height };
@@ -139,7 +142,9 @@ export default function BalloonLayer({ balloons }) {
 
       ctx.clearRect(0, 0, width, height);
 
+      for (const vipPass of [false, true]) {
       for (const balloon of latestBalloons.current) {
+        if ((balloon.type === "vip") !== vipPass) continue;
         const { id = 1, x, y, layers = 1, type } = balloon;
 
         if (!Number.isFinite(x) || !Number.isFinite(y)) {
@@ -148,9 +153,9 @@ export default function BalloonLayer({ balloons }) {
 
         const colorIndex = (id - 1) % colors.length;
         const vip = type === "vip";
-        const showVipLabel = vip && layers > 1;
+        const showVipLabel = vip;
         const baseWidth = Math.max(14, Math.min(34, width * 0.025));
-        const spriteWidth = baseWidth * getSizeMultiplier(layers);
+        const spriteWidth = baseWidth * (vip ? 2.65 : getSizeMultiplier(layers));
         const key = `${vip ? "vip" : colorIndex}:${spriteWidth}:${showVipLabel}`;
 
         let image = sprites.get(key);
@@ -160,11 +165,11 @@ export default function BalloonLayer({ balloons }) {
             width: spriteWidth,
             ratio,
             color: vip
-              ? theme.colors.status.coins
+              ? "#51118c"
               : theme.colors.balloons[colors[colorIndex]],
-            edge: theme.colors.hud.menuBottom,
-            highlight: theme.colors.ui.text,
-            labelColor: theme.colors.hud.startBorder,
+            edge: vip ? "#190531" : theme.colors.hud.menuBottom,
+            highlight: vip ? "#da99ff" : theme.colors.ui.text,
+            labelColor: "#fff9db",
             vip: showVipLabel,
           });
           sprites.set(key, image);
@@ -186,6 +191,7 @@ export default function BalloonLayer({ balloons }) {
           image.sprite.width / ratio,
           image.sprite.height / ratio,
         );
+      }
       }
     }
 

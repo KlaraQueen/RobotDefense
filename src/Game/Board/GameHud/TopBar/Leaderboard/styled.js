@@ -54,6 +54,9 @@ export const RankingList = styled.ol`
 `;
 
 export const RankingRow = styled.li`
+  content-visibility:auto;
+  contain-intrinsic-block-size:auto 19px;
+  line-height:19px;
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) max-content;
   align-items: center;

@@ -27,7 +27,7 @@ export default function ArmoredBalloon({ position }) {
       $layers={layers}
       $vip={vip}
     >
-      {vip && layers > 1 && <VipLabel>VIP</VipLabel>}
+      {vip && <VipLabel>VIP</VipLabel>}
     </ArmoredShell>
   );
 }

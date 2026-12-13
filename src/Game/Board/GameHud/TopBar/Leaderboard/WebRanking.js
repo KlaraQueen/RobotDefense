@@ -26,7 +26,7 @@ import useLiveScore, { rankingRefreshMs } from "./useLiveScore";
 const topPlayers = query(
   leaderboard,
   orderBy("bestPopped", "desc"),
-  limit(100),
+  limit(1000),
 );
 
 function nameErrorMessage(code, english) {
@@ -211,8 +211,8 @@ export default function WebRanking({ popped }) {
 
           <Status>
             {english
-              ? "New records sync every minute. Top 100 refreshes every 5 min."
-              : "Nowe rekordy wysyłamy co minutę. Top 100 odświeżamy co 5 min."}
+              ? "New records sync every minute. Top 1000 refreshes every 5 min."
+              : "Nowe rekordy wysyłamy co minutę. Top 1000 odświeżamy co 5 min."}
           </Status>
 
           {myEntry && (

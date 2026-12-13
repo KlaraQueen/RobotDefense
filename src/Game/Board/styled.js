@@ -87,7 +87,7 @@ export const BuildSpot = styled.button.attrs(({ $x, $y }) => ({
   }
 `;
 
-export const RotateNotice = styled.p.attrs({ hidden: true })`
+export const RotateNotice = styled.p.attrs({ role: "status" })`
   display: none;
   margin: 0;
   padding: 16px;

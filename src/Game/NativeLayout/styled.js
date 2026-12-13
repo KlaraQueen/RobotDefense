@@ -6,7 +6,7 @@ import {
   StartButton,
 } from "../Board/GameHud/BottomBar/styled";
 import { Bar, Controls, Stats } from "../Board/GameHud/TopBar/styled";
-import { sidePanelLayout } from "./layout";
+
 
 export const NativeScreen = styled.main.attrs({
   style: {
@@ -101,26 +101,34 @@ export const NativeScreen = styled.main.attrs({
     box-shadow:inset 0 -3px 0 #b77630;
   }
 
-  @media (min-width:500px) and (max-aspect-ratio: 1249/1000) and (min-height:421px) {
-    ${Island} { --head:98px; }
-    ${Bar} { padding:4px; gap:4px; }
-    && ${Stats} {
-      grid-template-columns:1.75fr .86fr 1.15fr .82fr 1.24fr;
-      grid-template-rows:minmax(40px,auto);
-      > :first-child, > :nth-child(2), > :nth-child(3), > :nth-child(4), > :nth-child(6) {
-        grid-column:auto; grid-row:1; min-width:0; padding:1px;
+  @media (orientation:portrait) {
+    && ${Island} { display:none; }
+    && ${RotateNotice} {
+      display:grid;
+      justify-items:center;
+      gap:22px;
+      color:#e7fff7;
+      max-width:290px;
+      font-size:18px;
+      line-height:1.45;
+      &::before {
+        content:"↻";
+        display:grid;
+        place-items:center;
+        width:90px;
+        height:50px;
+        border:3px solid #6be4bf;
+        border-radius:12px;
+        font-size:32px;
+        color:#ffcd77;
       }
-      > :not(:nth-child(6)) span { font-size:10px; }
-      > :not(:nth-child(6)) strong { font-size:13px; }
-      > :nth-child(6) > button { padding:2px; font-size:11px; }
     }
-    && ${Controls} > button { min-block-size:40px; }
   }
 
-  @media ${sidePanelLayout}, (max-height:420px) and (min-width:460px) {
+  @media (orientation:landscape) {
     ${Island} {
-      --rail:clamp(152px,15cqw,236px);
-      --gap:clamp(5px,0.8cqw,18px);
+      --rail:clamp(126px,10cqw,144px);
+      --gap:clamp(4px,.5cqw,8px);
       --space:calc(var(--rail) + var(--gap));
       --board-width:min(calc(100cqw - var(--space)),calc(100cqh * 16 / 9));
       --foot:clamp(44px,5.5cqh,50px);
@@ -131,8 +139,8 @@ export const NativeScreen = styled.main.attrs({
       inset:calc(0px - var(--extra)) auto calc(var(--foot) + 6px - var(--extra)) calc(100% + var(--gap));
       height:auto;
       width:var(--rail);
-      padding:clamp(4px,.9vmin,8px);
-      gap:clamp(4px,.9vmin,8px);
+      padding:clamp(3px,.6vmin,5px);
+      gap:clamp(3px,.6vmin,5px);
     }
     ${StartActions} {
       inset:auto auto calc(0px - var(--extra)) calc(100% + var(--gap));
@@ -145,38 +153,39 @@ export const NativeScreen = styled.main.attrs({
       > :nth-child(6) { grid-column:1/-1; grid-row:auto; }
   
     }
-    @media (min-height:740px) and (min-width:1200px) {
+    && ${Controls} {
+      grid-template-columns:1fr 1.4fr 1fr;
+      gap:3px;
+      > button { padding:1px; gap:1px; font-size:13px; }
+      > button:nth-of-type(2) > span:first-child { display:none; }
+    }
+    && ${Stats} {
+      > * { gap:1px; padding:2px; }
+      > :nth-child(6) { padding:0; }
+      > :nth-child(6) > button { padding:2px; font-size:12px; }
+      > :not(:nth-child(6)) span { font-size:10px; }
+      > :not(:nth-child(6)) strong { font-size:13px; }
+    }
+    @media (min-height:530px) and (min-width:880px) {
       &&& ${Stats} {
         grid-template-columns:minmax(0,1fr);
-        grid-template-rows:1.25fr repeat(4,1fr) minmax(44px,.9fr);
-        > :nth-child(n) { grid-row:auto; grid-column:1; }
-        > :nth-child(n+2):nth-child(-n+5) {
-          display:flex; align-items:center; justify-content:space-between;
-          padding-inline:clamp(7px,.8vw,16px); text-align:left;
-          strong { text-align:right; min-width:0; }
-        }
-      }
-    }
-    @media (min-height:570px) and (min-width:920px) {
-      && ${Stats} {
-        > :nth-child(2), > :nth-child(3) { grid-row:2; }
-        > * { gap:3px; }
+        grid-template-rows:repeat(5,minmax(38px,1fr)) 44px;
+        > :nth-child(n) { grid-row:auto; grid-column:1; gap:3px; }
+        > :not(:nth-child(6)) span { font-size:clamp(10px,1.5vmin,12px); }
+        > :not(:nth-child(6)) strong { font-size:clamp(14px,2vmin,18px); }
       }
       && ${Controls} {
-        gap:6px;
-        grid-template-columns:1fr 1.4fr 1fr;
         > button:nth-of-type(3), > button:nth-of-type(4) {
           display:flex; grid-column:1/-1; order:1;
-          font-size:clamp(12px,1.5vmin,14px);
-          span:last-child { display:inline; }
+          font-size:11px;
+          span:last-child { display:inline; min-width:0; white-space:normal; }
         }
       }
     }
-    @media (max-height:440px), (max-width:1120px) {
-      && ${Stats} > * { gap:1px; padding:2px; }
-      && ${Stats} > :nth-child(6) { padding:0; }
-      && ${Controls} { grid-template-columns:1fr 1.55fr 1fr; }
-      && ${Controls} > button { font-size:13px; padding:1px; gap:2px; }
+    @media (max-width:620px), (max-height:300px) {
+      && ${Stats} { gap:2px; }
+      && ${Stats} > :nth-child(6) > button { min-height:32px; }
+      && ${Controls} > button { min-block-size:34px; }
     }
   }
 `;

@@ -19,11 +19,12 @@ export function startWaveFrames({
   shouldPause,
   onState,
 }) {
+  const portrait = window.matchMedia("(orientation: portrait)");
   let previousTime;
   let pendingTime = 0;
 
   function frame(time) {
-    if (shouldPause()) {
+    if (portrait.matches || shouldPause()) {
       previousTime = time;
       frameRef.current = requestAnimationFrame(frame);
       return;

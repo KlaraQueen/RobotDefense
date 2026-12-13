@@ -13,7 +13,7 @@ export const sampleRows = Array.from({ length: size }, (_, index) => {
     bot: true,
   };
 });
-export const topBots = sampleRows.slice(0, 100);
+export const topBots = sampleRows;
 
 export function countAhead(score) {
   let lo = 0;
@@ -34,7 +34,7 @@ export function getTopRows(entries) {
 
   let position = 1;
 
-  return sorted.slice(0, 100).map((entry, index) => {
+  return sorted.slice(0, 1000).map((entry, index) => {
     if (index > 0 && entry.bestPopped !== sorted[index - 1].bestPopped) {
       position = index + 1;
     }
