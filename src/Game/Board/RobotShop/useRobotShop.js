@@ -1,10 +1,13 @@
-import { useRef, useState } from "react";
+import { progress, unlockAt } from "../../../data/campaign/progress.js";
+import { useLayoutEffect, useRef, useState } from "react";
 import { robots } from "../../Robots/catalog";
 import {
   getRobotStats,
   getSalePrice,
   getUpgradeInvestment,
 } from "../../Robots/upgradeSettings";
+
+const emptySlots = Object.freeze({});
 
 function getPlacedSpots(spots, placements) {
   return spots
@@ -18,20 +21,34 @@ export default function useRobotShop({
   onSelectSpot,
   initialSave = null,
 }) {
-  const placementsRef = useRef(initialSave?.checkpoint?.placements ?? {});
-  const [placements, setPlacements] = useState(placementsRef.current);
+  const [inventory, setInventory] = useState(() => ({
+    board: progress(initialSave?.round).boardNumber,
+    items: Object.fromEntries(Object.entries(initialSave?.checkpoint?.placements ?? {}).map(
+      ([key, item]) => [key, { ...item, endless: progress(initialSave?.round).boardNumber === 18 }]
+    )),
+  }));
+  const placements = inventory.board === wave.boardNumber ? inventory.items : emptySlots;
+  const placementsRef = useRef(placements);
+  useLayoutEffect(() => {
+    placementsRef.current = placements;
+  }, [placements]);
   const [selectedId, setSelectedId] = useState(null);
   const [unlockedShips, setUnlockedShips] = useState(
     initialSave?.checkpoint?.unlockedShips ?? [],
   );
 
-  const spot = spots.find(({ id }) => id === selectedId);
+  function available(id) {
+    const index = spots.findIndex((s) => s.id === id);
+    return index >= 0 && !wave.campaignCompleted &&
+      !unlockAt(index, wave.roundNumber, placements[id], wave.boardNumber);
+  }
+  const spot = available(selectedId) ? spots.find((s) => s.id === selectedId) : undefined;
   const robot = spot ? placements[spot.id] : undefined;
   const waveNumber = wave.wave + (wave.completed ? 1 : 0);
 
-  function updatePlacements(nextPlacements) {
+  function updatePlacements(nextPlacements, targetBoard = wave.boardNumber) {
     placementsRef.current = nextPlacements;
-    setPlacements(nextPlacements);
+    setInventory({ board: targetBoard, items: nextPlacements });
   }
 
   function select(spotId) {
@@ -44,6 +61,7 @@ export default function useRobotShop({
   }
 
   function toggle(spotId) {
+    if (!available(spotId)) return;
     select(spotId === selectedId ? null : spotId);
   }
 
@@ -98,6 +116,7 @@ export default function useRobotShop({
       ...current,
       [spot.id]: {
         id: ship.id,
+        endless: wave.boardNumber === 18,
         range: 0,
         rangeSpent: 0,
         weapon: 0,
@@ -160,7 +179,7 @@ export default function useRobotShop({
     const checkpoint = wave.repeat();
 
     if (checkpoint !== null) {
-      updatePlacements(checkpoint);
+      updatePlacements(checkpoint, progress(wave.wave).boardNumber);
       close();
     }
   }
@@ -172,7 +191,7 @@ export default function useRobotShop({
       return false;
     }
 
-    updatePlacements(checkpoint);
+    updatePlacements(checkpoint, progress(wave.wave).boardNumber);
     close();
     return true;
   }
@@ -183,7 +202,7 @@ export default function useRobotShop({
     }
 
     wave.reset();
-    updatePlacements({});
+    updatePlacements({}, 1);
     setUnlockedShips([]);
     close();
   }

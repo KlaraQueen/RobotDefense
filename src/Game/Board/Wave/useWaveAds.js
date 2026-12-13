@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
-import { showRewardedAd, showWaveAd } from "../../Ads";
+import { showRewardedAd, showWaveAd, showPrivacy } from "../../Ads";
 
-const wavesBetweenAds = 3;
+const wavesBetweenAds = 5;
 
 export default function useWaveAds() {
   const requestRef = useRef(null);
   const resumeClockRef = useRef(false);
-  const attemptedWavesRef = useRef(new Set());
+  const nextAdRef = useRef(null);
   const [pending, setPending] = useState(false);
 
   const available = Capacitor.getPlatform() === "android";
@@ -56,18 +56,9 @@ export default function useWaveAds() {
   }
 
   function afterCompletedWave(waveNumber) {
-    const attempted = attemptedWavesRef.current;
-
-    if (
-      !available ||
-      isPending() ||
-      waveNumber % wavesBetweenAds !== 0 ||
-      attempted.has(waveNumber)
-    ) {
-      return;
-    }
-
-    attempted.add(waveNumber);
+    if (waveNumber % wavesBetweenAds !== 0 || !available ||
+        isPending() || nextAdRef.current === waveNumber) return;
+    nextAdRef.current = waveNumber;
     void run(showWaveAd);
   }
 
@@ -86,7 +77,7 @@ export default function useWaveAds() {
   }
 
   function reset() {
-    attemptedWavesRef.current.clear();
+    nextAdRef.current = null;
     clearClockPause();
   }
 
@@ -95,6 +86,7 @@ export default function useWaveAds() {
     pending,
     isPending,
     runReward,
+    privacy: () => run(showPrivacy),
     afterCompletedWave,
     shouldPauseClock,
     clearClockPause,

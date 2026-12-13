@@ -1,3 +1,4 @@
+import { preview } from "../../../data/campaign/progress.js";
 import { useId, useRef } from "react";
 import BottomBar from "./BottomBar";
 import GameMenu from "./GameMenu";
@@ -21,7 +22,7 @@ export default function GameHud({
   return (
     <>
       <TopBar
-        waveNumber={wave.wave}
+        waveNumber={preview(wave)}
         coins={wave.coins}
         chancesLost={chancesLost}
         popped={wave.popped}
@@ -51,7 +52,7 @@ export default function GameHud({
 
       <BottomBar
         chancesLost={chancesLost}
-        running={wave.running}
+        running={wave.running || wave.campaignCompleted}
         adPending={wave.adPending}
         onStart={onStart}
         text={text}

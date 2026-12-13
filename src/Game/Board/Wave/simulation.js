@@ -1,5 +1,6 @@
+import { moveTime } from "./abilities";
 import getWaveConfig from "../../../data/waves";
-import { getPosition } from "../../Balloons";
+import { getPosition } from "../../Balloons/movement";
 import {
   balloonTypes,
   flightDuration,
@@ -29,17 +30,19 @@ export function makeWaveState({
     gameOver: false,
     canRepeat: false,
     balloons: [],
+    links: [],
     bursts: [],
     projectiles: [],
   };
 }
 
 export function createSimulation(island, spots, checkpoint) {
-  const { balloons, spawnInterval } = getWaveConfig(checkpoint.wave);
+  const { balloons, spawnInterval, paths = [] } = getWaveConfig(checkpoint.wave);
 
   return {
     wave: checkpoint.wave,
     balloonQueue: balloons,
+    paths,
     spawnInterval,
     coins: checkpoint.coins,
     escaped: checkpoint.escaped,
@@ -51,6 +54,7 @@ export function createSimulation(island, spots, checkpoint) {
     active: new Map(),
     reserved: new Set(),
     shots: [],
+    links: [],
     bursts: [],
     projectiles: [],
   };
@@ -76,7 +80,8 @@ function releaseBalloons(simulation) {
       bornAt,
       layers,
       maxLayers: layers,
-      ...getPosition(0),
+      lane: simulation.paths[queueIndex] ?? 0,
+      ...getPosition(0, simulation.wave, simulation.paths[queueIndex]),
     });
   }
 }
@@ -84,11 +89,11 @@ function releaseBalloons(simulation) {
 function moveBalloons(simulation) {
   for (const [id, balloon] of simulation.active) {
     const { speed } = balloonTypes[balloon.type];
-    const age = simulation.elapsed - balloon.bornAt;
+    const age = moveTime(balloon, simulation.elapsed);
     const progress = (age * speed) / flightDuration;
 
     if (progress < 1) {
-      Object.assign(balloon, getPosition(progress));
+      Object.assign(balloon, getPosition(progress, simulation.wave, balloon.lane));
       continue;
     }
 
@@ -145,6 +150,7 @@ export function advanceSimulation(
     balloons: gameOver
       ? []
       : Array.from(simulation.active.values(), (balloon) => ({ ...balloon })),
+    links: gameOver ? [] : [...simulation.links],
     bursts: gameOver ? [] : [...simulation.bursts],
     projectiles: gameOver ? [] : simulation.projectiles,
   };

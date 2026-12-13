@@ -170,6 +170,15 @@ export default function BalloonLayer({ balloons }) {
           sprites.set(key, image);
         }
 
+        if (balloon.effect) {
+          ctx.save();
+          ctx.strokeStyle = balloon.effect === "ice" ? "#8deeff" : "#caffa2";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(x * width / 100, y * height / 100 - spriteWidth * 0.2, spriteWidth * 0.67, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
         ctx.drawImage(
           image.sprite,
           (x / 100) * width - spriteWidth / 2 - padding,

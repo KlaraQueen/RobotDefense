@@ -1,3 +1,4 @@
+import { impact } from "./abilities";
 import { balloonTypes, flightDuration } from "../../Balloons/settings";
 import { getRobotStats } from "../../Robots/upgradeSettings";
 import {
@@ -31,7 +32,7 @@ export function createRobots(island, spots, angles) {
       return [];
     }
 
-    const { range, cooldown } = getRobotStats(spot.upgrades);
+    const { range, cooldown, damage } = getRobotStats(spot.upgrades);
 
     return [
       {
@@ -39,7 +40,7 @@ export function createRobots(island, spots, angles) {
         button,
         type: spot.upgrades?.id ?? "spring",
         range,
-        cooldown,
+        cooldown, damage,
         angle: angles[spot.id] ?? 0,
         readyAt: 0,
       },
@@ -47,8 +48,8 @@ export function createRobots(island, spots, angles) {
   });
 }
 
-function hitBalloon(simulation, balloon) {
-  balloon.layers -= 1;
+function hitBalloon(simulation, balloon, damage) {
+  balloon.layers -= damage;
 
   if (balloon.layers > 0) {
     return;
@@ -82,14 +83,14 @@ function updateShots(simulation, width, height) {
     const progress = (elapsed - shot.startedAt) / shotDuration;
 
     if (progress >= 1) {
-      hitBalloon(simulation, balloon);
+      impact(simulation, balloon, shot, hitBalloon);
       continue;
     }
 
     const { spot } = shot;
 
     flyingShots.push(shot);
-    incomingHits.set(balloon.id, (incomingHits.get(balloon.id) ?? 0) + 1);
+    incomingHits.set(balloon.id, (incomingHits.get(balloon.id) ?? 0) + shot.damage);
 
     projectiles.push({
       id: shot.id,
@@ -122,7 +123,7 @@ function findTarget(simulation, robot, width, height, incomingHits) {
     }
 
     const { speed } = balloonTypes[balloon.type];
-    const age = simulation.elapsed - balloon.bornAt;
+    const age = simulation.elapsed - balloon.bornAt - (balloon.delay || 0);
     const progress = (age * speed) / flightDuration;
 
     if (!bestTarget || progress > bestTarget.progress) {
@@ -137,6 +138,7 @@ export function updateCombat(simulation, island, gameDelta) {
   const { width, height } = island.getBoundingClientRect();
   const maxTurn = (aimingTurnSpeed * gameDelta) / 1000;
 
+  simulation.links = simulation.links.filter(link => link.expiresAt > simulation.elapsed);
   simulation.bursts = simulation.bursts.filter(
     (burst) => burst.expiresAt > simulation.elapsed,
   );
@@ -160,15 +162,19 @@ export function updateCombat(simulation, island, gameDelta) {
     const aimError = Math.abs(getAngleDifference(robot.angle, target.angle));
 
     if (aimError <= aimTolerance && simulation.elapsed >= robot.readyAt) {
+      robot.fired = (robot.fired || 0) + 1;
+      const period = { spring: 3, thorn: 5, gong: 2, storm: 4 }[robot.type];
       simulation.shots.push({
+        pulse: Boolean(period && robot.fired % period === 0),
         id: `${robot.spot.id}-${simulation.elapsed}`,
         type: robot.type,
         spot: robot.spot,
         targetId: target.id,
+        damage: robot.damage,
         startedAt: simulation.elapsed,
       });
 
-      incomingHits.set(target.id, (incomingHits.get(target.id) ?? 0) + 1);
+      incomingHits.set(target.id, (incomingHits.get(target.id) ?? 0) + robot.damage);
       robot.readyAt = simulation.elapsed + robot.cooldown;
     }
   }

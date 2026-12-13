@@ -1,65 +1,33 @@
-export const firstWaveBalloonCount = 20;
+import rounds from "./campaign/index.js";
+import { progress } from "./campaign/progress.js";
+import buildWave from "./campaign/shared.js";
+export { firstWaveBalloonCount } from "./campaign/shared.js";
+export { totalWaves } from "./campaign/settings.js";
 
-const openingWaves = [
-  { count: firstWaveBalloonCount, interval: 1200, type: "normal" },
-  { count: 44, interval: 280, type: "fast" },
-  { count: 66, interval: 235, type: "fast" },
-  { count: 88, interval: 185, type: "fast" },
-  { count: 112, interval: 145, type: "fast" },
-  { count: 120, interval: 140, type: "fast" },
-];
-
-function getBalloonType(wave, position, baseType) {
-  if (wave >= 8 && position % Math.max(12, 32 - (wave - 8) * 2) === 0) {
-    return "vip";
-  }
-
-  if (wave >= 6 && position % Math.max(4, 12 - (wave - 6)) === 0) {
-    return "armoredFive";
-  }
-
-  if (wave >= 4 && position % Math.max(4, 8 - (wave - 4)) === 0) {
-    return "armoredFour";
-  }
-
-  return baseType;
-}
-
+// The existing 20 authored waves per map serve as templates.
 export default function getWaveConfig(waveNumber) {
-  const level = Math.max(1, Math.floor(waveNumber));
-  const lastWave = openingWaves[openingWaves.length - 1];
-  const laterWaves = Math.max(0, level - openingWaves.length);
-
-  const wave = openingWaves[level - 1] ?? {
-    count: lastWave.count + laterWaves * 8,
-    interval: Math.max(110, lastWave.interval - laterWaves * 3),
-    type: lastWave.type,
-  };
-
-  let vipReleased = false;
-  const vipLimit = 1 + Math.max(0, Math.floor((level - 8) / 2));
-  let vipCount = 0;
-
-  const balloons = Array.from({ length: wave.count }, (_, index) => {
-    const position = index + 1;
-    const type = getBalloonType(level, position, wave.type);
-
-    if (type !== "vip") {
-      return type;
-    }
-
-    if (vipCount < vipLimit) {
-      vipCount += 1;
-      vipReleased = true;
-      return "vip";
-    }
-
-    return "armoredFive";
-  });
-
-  if (level >= 8 && !vipReleased) {
-    balloons[balloons.length - 1] = "vip";
+  const { boardNumber: b, roundNumber: r } = progress(waveNumber);
+  const template = Math.min(r, 20);
+  const source = rounds[(Math.max(3, b) - 1) * 20 + template - 1];
+  const options = { ...source };
+  if (b < 3) {
+    options.lanes = 1;
+    options.interval = Math.round(options.interval * (b === 1 ? 1.32 : 1.24));
+    if (r === 1) options.count = 20;
   }
-
-  return { balloons, spawnInterval: wave.interval };
+  if (r === 3 || (b === 3 && r < 15 && r > 1)) {
+    options.count += 6;
+    options.interval = Math.round(options.interval * 0.88);
+    options.armor += r === 3 ? 4 : 2;
+  }
+  if (r > 20) {
+    const phase = Math.min(10, r - 20);
+    const pulse = (r - 1) % 5;
+    options.group = [3, 5, 2, 4, 1][pulse];
+    options.style = (r + b) % 4;
+    options.count += phase * 2 + pulse;
+    options.armor += Math.floor(phase / 2);
+    options.interval = Math.round(options.interval * (1.14 - phase * 0.011 - pulse * 0.01));
+  }
+  return buildWave(waveNumber, options);
 }

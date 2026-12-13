@@ -1,0 +1,2 @@
+// Fala 795. Opcjonalnie: count, interval (ms), type, finale.
+export default {};

@@ -1,3 +1,5 @@
+import { boards } from "../../data/campaign/boards";
+import lagoon from "../../data/campaign/Plansza002/board";
 import { useEffect, useRef } from "react";
 import { useGameLanguage } from "../Language";
 import GameHud from "./GameHud";
@@ -9,6 +11,7 @@ import { Island, RotateNotice } from "./styled";
 import useWave from "./useWave";
 
 export default function Board({
+  PreviewHud = null,
   board,
   onSelectSpot,
   isSignedIn = false,
@@ -20,8 +23,9 @@ export default function Board({
   const { language, nextLanguage, text, toggleLanguage } = useGameLanguage();
 
   const wave = useWave(islandRef, initialSave);
+  const activeBoard = boards[wave.boardNumber] ?? (wave.boardNumber === 2 ? lagoon : board);
   const shop = useRobotShop({
-    spots: board.spots,
+    spots: activeBoard.spots,
     wave,
     onSelectSpot,
     initialSave,
@@ -49,7 +53,7 @@ export default function Board({
     <>
       <Island ref={islandRef} lang={language}>
         <Playfield
-          board={board}
+          board={activeBoard}
           wave={wave}
           placements={shop.placements}
           selectedId={shop.selectedId}
@@ -57,6 +61,9 @@ export default function Board({
           text={text}
         />
 
+        {PreviewHud ? (
+          <PreviewHud wave={wave} onStart={shop.startWave} onRetry={shop.retryWave} />
+        ) : (
         <GameHud
           wave={wave}
           text={text}
@@ -67,6 +74,7 @@ export default function Board({
           onReset={shop.resetGame}
           isSignedIn={isSignedIn}
         />
+        )}
 
         {shop.spot && !wave.gameOver && (
           <RobotShop
@@ -86,7 +94,7 @@ export default function Board({
           />
         )}
 
-        {wave.gameOver && (
+        {!PreviewHud && wave.gameOver && (
           <GameOver
             wave={wave}
             text={text}

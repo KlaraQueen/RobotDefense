@@ -19,22 +19,23 @@ function levelOf(value, max, legacyLevel) {
 export function getRobotStats(placement = {}) {
   const robot = getRobot(placement.id);
   const rangeLevel = levelOf(placement.range, maxRangeLevel, maxRangeLevel);
-  const weaponLevel = levelOf(placement.weapon, maxWeaponLevel, 4);
+  const weaponLevel = levelOf(placement.weapon, placement.endless ? Infinity : maxWeaponLevel, 4);
+  const damage = 1 + Math.max(0, weaponLevel - maxWeaponLevel);
   const nextRangeLevel = Math.min(rangeLevel + 1, maxRangeLevel);
   const nextWeaponLevel = Math.min(weaponLevel + 1, maxWeaponLevel);
 
   return {
     rangeLevel,
-    weaponLevel,
+    weaponLevel, damage,
     range: robot.range + rangeBoosts[rangeLevel],
     nextRange: robot.range + rangeBoosts[nextRangeLevel],
     cooldown:
       placement.weapon === true
         ? 600
-        : Math.max(180, robot.cooldown - weaponBoosts[weaponLevel]),
+        : Math.max(180, robot.cooldown - weaponBoosts[Math.min(maxWeaponLevel, weaponLevel)]),
     nextCooldown: Math.max(180, robot.cooldown - weaponBoosts[nextWeaponLevel]),
     nextRangePrice: rangePrices[rangeLevel] ?? null,
-    nextWeaponPrice: weaponPrices[weaponLevel] ?? null,
+    nextWeaponPrice: weaponPrices[weaponLevel] ?? (placement.endless ? 300 : null),
   };
 }
 

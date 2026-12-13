@@ -102,8 +102,8 @@ export default function RobotPicker({
         $slot={slot}
         type="button"
         aria-disabled={!available}
-        aria-label={label}
-        title={label}
+        aria-label={label + " · " + text.robotSkills[id]}
+        title={label + " · " + text.robotSkills[id]}
         onClick={available ? handleClick : undefined}
       >
         <RobotImage

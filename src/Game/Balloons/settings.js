@@ -1,3 +1,4 @@
+import { progress } from "../../data/campaign/progress.js";
 export const flightDuration = 40000;
 
 export const balloonTypes = {
@@ -11,9 +12,13 @@ export const balloonTypes = {
 export function getBalloonLayers(type, wave) {
   const { layers } = balloonTypes[type];
 
+  const { boardNumber, roundNumber } = progress(wave);
+  const bonus = boardNumber === 18 ? Math.max(0, roundNumber - 30) : 0;
+  const extra = Math.floor(bonus * layers / 14);
   if (type === "vip") {
-    return layers + Math.max(0, Math.floor((wave - 8) / 3));
+    return layers + extra + Math.floor((boardNumber - 1) / 10) +
+      (roundNumber % 30 === 0 ? 5 : roundNumber % 10 === 0 ? 2 : 0);
   }
 
-  return layers;
+  return layers + extra;
 }

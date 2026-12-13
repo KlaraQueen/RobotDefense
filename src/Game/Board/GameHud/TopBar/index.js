@@ -1,3 +1,6 @@
+import { progress } from "../../../../data/campaign/progress.js";
+import { totalBoards, roundsPerBoard } from "../../../../data/campaign/settings.js";
+import styled from "styled-components";
 import Chances from "../Chances";
 import { IconButton, Stat, StatLabel, StatValue } from "../styled";
 import useBestPopped from "../useBestPopped";
@@ -5,6 +8,32 @@ import Leaderboard from "./Leaderboard";
 import RewardCoins from "./RewardCoins";
 import WaveActions from "./WaveActions";
 import { Bar, Controls, Stats } from "./styled";
+
+const Campaign = styled(Stat)`
+  display: grid;
+  align-content: center;
+  gap: 4px;
+`;
+
+const CampaignRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+`;
+
+const CampaignValue = styled.strong`
+  color: ${({ $final, theme }) => ($final ? "#ffb347" : theme.colors.hud.text)};
+  font-size: clamp(0.75rem, 1.2vw, 1rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+`;
+
+const CoinsValue = styled(StatValue)`
+  color: ${({ theme }) => theme.colors.status.coins};
+`;
 
 export default function TopBar({
   waveNumber,
@@ -23,17 +52,33 @@ export default function TopBar({
 }) {
   const bestPopped = useBestPopped(popped);
 
+  const { boardNumber, roundNumber } = progress(waveNumber);
+  const isFinalRound = roundNumber % roundsPerBoard === 0;
+
   return (
     <Bar>
       <Stats aria-label={text.results}>
-        <Stat>
-          <StatLabel>{text.wave}</StatLabel>
-          <StatValue>{waveNumber}</StatValue>
-        </Stat>
+        <Campaign>
+          <CampaignRow>
+            <StatLabel>{text.board ?? "Plansza"}</StatLabel>
+
+            <CampaignValue>
+              {boardNumber}/{totalBoards}
+            </CampaignValue>
+          </CampaignRow>
+
+          <CampaignRow>
+            <StatLabel>{text.round ?? "Runda"}</StatLabel>
+
+            <CampaignValue $final={isFinalRound}>
+              {roundNumber}/{boardNumber === totalBoards ? "∞" : roundsPerBoard}
+            </CampaignValue>
+          </CampaignRow>
+        </Campaign>
 
         <Stat>
           <StatLabel>{text.coins}</StatLabel>
-          <StatValue>{coins}</StatValue>
+          <CoinsValue>{coins}</CoinsValue>
         </Stat>
 
         <Chances value={chancesLost} label={text.chancesLost} />

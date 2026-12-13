@@ -28,7 +28,13 @@ function getSaveRef(user) {
 export async function loadRobotDefenseSave(user) {
   const snapshot = await getDocFromServer(getSaveRef(user));
 
-  return snapshot.exists() ? snapshot.data() : null;
+  if (!snapshot.exists()) return null;
+  const save = snapshot.data();
+  if (save.campaignFormat !== 30) {
+    const old = Math.max(0, save.round - 1);
+    save.round = old >= 340 ? 511 + old - 340 : 1 + Math.floor(old / 20) * 30 + old % 20;
+  }
+  return save;
 }
 
 export async function saveCompletedWave(
@@ -41,6 +47,7 @@ export async function saveCompletedWave(
 
   const saveRef = getSaveRef(user);
   const completedWave = {
+    campaignFormat: 30,
     round: wave.wave + 1,
     coins: wave.coins,
     score: wave.popped,

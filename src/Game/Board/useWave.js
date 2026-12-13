@@ -1,9 +1,11 @@
+import { progress, preview, transition, startingCoins } from "../../data/campaign/progress.js";
 import { useEffect, useRef, useState } from "react";
 import { keepOccupiedAngles, updatePlacedRobots } from "./Wave/placedRobots";
 import { retryLimit } from "./Wave/settings";
 import { createSimulation, makeWaveState } from "./Wave/simulation";
 import useWaveAds from "./Wave/useWaveAds";
 import { startWaveFrames, stopFrame } from "./Wave/waveFrame";
+import { totalWaves } from "../../data/waves";
 
 export { balloonsPerWave, chanceLimit, retryLimit } from "./Wave/settings";
 
@@ -22,13 +24,16 @@ export default function useWave(islandRef, initialSave = null) {
       return makeWaveState();
     }
 
-    return makeWaveState({
-      wave: initialSave.round,
+    return {
+      ...makeWaveState({
+      wave: Math.min(totalWaves, initialSave.round),
       coins: initialSave.coins,
       escaped: initialSave.checkpoint.escaped,
       popped: initialSave.score,
       angles: initialSave.checkpoint.angles,
-    });
+      }),
+      completed: initialSave.round > totalWaves,
+    };
   });
   const stateRef = useRef(state);
   const ads = useWaveAds();
@@ -165,6 +170,8 @@ export default function useWave(islandRef, initialSave = null) {
     const current = stateRef.current;
 
     if (
+      current.wave > totalWaves ||
+      (current.completed && current.wave >= totalWaves) ||
       !island ||
       ads.isPending() ||
       frameRef.current !== null ||
@@ -203,8 +210,11 @@ export default function useWave(islandRef, initialSave = null) {
       getSpeed: () => speedRef.current,
       shouldPause: ads.shouldPauseClock,
       onState(nextState) {
-        publish(nextState);
-
+        if (transition(nextState)) {
+          publish({ ...nextState, escaped: 0, angles: {}, coins: startingCoins(preview(nextState)) });
+        } else {
+          publish(nextState);
+        }
         if (!nextState.running) {
           simulationRef.current = null;
 
@@ -218,8 +228,11 @@ export default function useWave(islandRef, initialSave = null) {
 
   return {
     ...state,
+    ...progress(preview(state)),
+    campaignCompleted: state.completed && state.wave === totalWaves,
     speed,
     cycleSpeed,
+    privacy: ads.privacy,
     canShowAds: ads.available,
     adPending: ads.pending,
     canAdRetry: canUseAdRetry(state),

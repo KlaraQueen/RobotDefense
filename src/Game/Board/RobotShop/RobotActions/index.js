@@ -37,10 +37,10 @@ export default function RobotActions({
       slot: 2,
       symbol: "ϟ",
       name: text.robotWeapon,
-      progress: `${stats.weaponLevel}/${maxWeaponLevel}`,
+      progress: `${stats.weaponLevel}/${robot.endless ? "∞" : maxWeaponLevel}`,
       price: stats.nextWeaponPrice,
-      value: text.cooldownValue(stats.cooldown),
-      nextValue: text.cooldownValue(stats.nextCooldown),
+      value: robot.endless && stats.weaponLevel >= 8 ? "×" + stats.damage : text.cooldownValue(stats.cooldown),
+      nextValue: robot.endless && stats.weaponLevel >= 8 ? "×" + (stats.damage + 1) : text.cooldownValue(stats.nextCooldown),
     },
   ];
 

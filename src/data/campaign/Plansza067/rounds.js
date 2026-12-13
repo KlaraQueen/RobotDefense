@@ -1,0 +1,23 @@
+import r1 from "./Runda01/index.js";
+import r2 from "./Runda02/index.js";
+import r3 from "./Runda03/index.js";
+import r4 from "./Runda04/index.js";
+import r5 from "./Runda05/index.js";
+import r6 from "./Runda06/index.js";
+import r7 from "./Runda07/index.js";
+import r8 from "./Runda08/index.js";
+import r9 from "./Runda09/index.js";
+import r10 from "./Runda10/index.js";
+import r11 from "./Runda11/index.js";
+import r12 from "./Runda12/index.js";
+import r13 from "./Runda13/index.js";
+import r14 from "./Runda14/index.js";
+import r15 from "./Runda15/index.js";
+import r16 from "./Runda16/index.js";
+import r17 from "./Runda17/index.js";
+import r18 from "./Runda18/index.js";
+import r19 from "./Runda19/index.js";
+import r20 from "./Runda20/index.js";
+
+const rounds = [r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19, r20];
+export default rounds;

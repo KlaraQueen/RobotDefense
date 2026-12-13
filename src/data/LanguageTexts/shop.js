@@ -1,4 +1,12 @@
 export const pl = {
+  robotSkills: {
+    "spring": "Co trzeci strzał odbija się do drugiego balonu.",
+    "foam": "Spowalnia do dwóch balonów o 35% na 1,7 s.",
+    "thorn": "Co piąty strzał zdejmuje dodatkową warstwę pancerza.",
+    "frost": "Zatrzymuje balon na 0,42 s.",
+    "gong": "Co drugi strzał trafia do 4 balonów w pobliżu.",
+    "storm": "Co czwarty strzał przeskakuje na 2 kolejne balony."
+},
   chooseRobot: "Wybierz robota",
   springRobot: "Sprężynka",
   closeShop: "Zamknij kartę robota",
@@ -36,6 +44,14 @@ export const pl = {
 };
 
 export const en = {
+  robotSkills: {
+    "spring": "Every third shot bounces to a second balloon.",
+    "foam": "Slows up to two balloons by 35% for 1.7 s.",
+    "thorn": "Every fifth hit strips an extra armor layer.",
+    "frost": "Freezes a balloon for 0.42 s.",
+    "gong": "Every second shot hits up to four nearby balloons.",
+    "storm": "Every fourth shot chains to two more balloons."
+},
   chooseRobot: "Choose a robot",
   springRobot: "Spring Robot",
   closeShop: "Close robot card",

@@ -19,6 +19,8 @@ export default function GameMenu({
   text,
   wave,
 }) {
+  const pl = nextLanguage === "en";
+  const [privacyError, setPrivacyError] = useState(false);
   const titleId = `${id}-title`;
   const [confirming, setConfirming] = useState(false);
   const [adFailed, setAdFailed] = useState(false);
@@ -124,6 +126,24 @@ export default function GameMenu({
               </MenuButton>
             </CompactItems>
 
+            <details style={{ color: "white", fontSize: 14, lineHeight: 1.4 }}>
+              <summary style={{ cursor: "pointer", color: "#ffdb87" }}>
+                {pl ? "Umiejętności robotów" : "Robot abilities"}
+              </summary>
+              {Object.entries(text.robotSkills).map(([key, description]) => (
+                <div key={key} style={{ marginTop: 6 }}>
+                  <strong>{text.robotNames[key]}</strong> · {description}
+                </div>
+              ))}
+              <small>{pl ? "VIP skraca działanie lodu i piany o połowę." : "VIPs resist half of ice and foam effects."}</small>
+            </details>
+            {wave.canShowAds && (
+              <MenuButton type="button" disabled={wave.adPending}
+                onClick={async () => setPrivacyError(!(await wave.privacy()))}>
+                {pl ? "Prywatność reklam" : "Ad privacy"}
+              </MenuButton>
+            )}
+            {privacyError && <AdStatus>{pl ? "Formularz niedostępny." : "Form unavailable."}</AdStatus>}
             <MenuLink href="https://gamevibe.pl/" target="_top">
               {text.moreGames}
             </MenuLink>

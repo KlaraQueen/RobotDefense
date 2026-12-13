@@ -1,64 +1,62 @@
 import { AdMob } from "@capacitor-community/admob";
 import { Capacitor } from "@capacitor/core";
+import { liveUnits } from "./units";
 
-const interstitialId = "ca-app-pub-3940256099942544/1033173712";
-const rewardedId = "ca-app-pub-3940256099942544/5224354917";
+const demo = {
+  interstitial: "ca-app-pub-3940256099942544/1033173712",
+  rewarded: "ca-app-pub-3940256099942544/5224354917",
+};
+const units = process.env.NODE_ENV === "production" && liveUnits ? liveUnits : demo;
+let initialized = false;
+let busy = false;
 
-let initialization;
-let adInProgress = false;
-
-async function initializeAds() {
+async function requestPermission() {
   let consent = await AdMob.requestConsentInfo();
-
   if (!consent.canRequestAds && consent.isConsentFormAvailable) {
     consent = await AdMob.showConsentForm();
   }
-
-  if (!consent.canRequestAds) {
-    return false;
-  }
-
+  if (!consent.canRequestAds) return false;
   await AdMob.initialize();
+  initialized = true;
   return true;
 }
 
-async function runAd(showAd) {
-  if (Capacitor.getPlatform() !== "android" || adInProgress) {
-    return false;
-  }
-
-  adInProgress = true;
-
+async function exclusive(action) {
+  if (Capacitor.getPlatform() !== "android" || busy) return false;
+  busy = true;
   try {
-    initialization ??= initializeAds();
-
-    if (!(await initialization)) {
-      initialization = undefined;
-      return false;
-    }
-
-    return await showAd();
-  } catch {
-    initialization = undefined;
+    return await action();
+  } catch (error) {
+    console.warn("[AdMob]", error);
     return false;
   } finally {
-    adInProgress = false;
+    busy = false;
   }
 }
 
+export function showPrivacy() {
+  return exclusive(async () => {
+    initialized = false;
+    await AdMob.requestConsentInfo();
+    await AdMob.showPrivacyOptionsForm();
+    return true;
+  });
+}
+
 export function showWaveAd() {
-  return runAd(async () => {
-    await AdMob.prepareInterstitial({ adId: interstitialId });
+  return exclusive(async () => {
+    if (!initialized && !(await requestPermission())) return false;
+    await AdMob.prepareInterstitial({ adId: units.interstitial });
     await AdMob.showInterstitial();
     return true;
   });
 }
 
 export function showRewardedAd() {
-  return runAd(async () => {
-    await AdMob.prepareRewardVideoAd({ adId: rewardedId });
+  return exclusive(async () => {
+    if (!initialized && !(await requestPermission())) return false;
+    await AdMob.prepareRewardVideoAd({ adId: units.rewarded });
     const reward = await AdMob.showRewardVideoAd();
-
-    return reward.amount > 0;
+    return Number(reward?.amount) > 0;
   });
 }

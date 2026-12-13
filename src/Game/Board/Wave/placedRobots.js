@@ -24,6 +24,7 @@ export function updatePlacedRobots(simulation, island, spots) {
       return {
         ...robot,
         angle: previous.angle,
+        fired: previous.type === robot.type ? previous.fired : 0,
         readyAt: previous.readyAt,
         targetId: previous.targetId,
       };
