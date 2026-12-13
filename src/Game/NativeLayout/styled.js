@@ -27,7 +27,7 @@ export const NativeScreen = styled.main.attrs({
 
   ${RotateNotice}, ${ChancesPanel} { display:none; }
   ${Island} {
-    --head: clamp(152px, 30cqh, 216px);
+    --head: 148px;
     --foot: clamp(44px, 7cqh, 68px);
     --board-width: min(100cqw, max(0px, calc((100cqh - var(--head) - var(--foot) - 12px) * 16 / 9)));
     display:block;
@@ -101,6 +101,22 @@ export const NativeScreen = styled.main.attrs({
     box-shadow:inset 0 -3px 0 #b77630;
   }
 
+  @media (min-width:500px) and (max-aspect-ratio: 1249/1000) and (min-height:421px) {
+    ${Island} { --head:98px; }
+    ${Bar} { padding:4px; gap:4px; }
+    && ${Stats} {
+      grid-template-columns:1.75fr .86fr 1.15fr .82fr 1.24fr;
+      grid-template-rows:minmax(40px,auto);
+      > :first-child, > :nth-child(2), > :nth-child(3), > :nth-child(4), > :nth-child(6) {
+        grid-column:auto; grid-row:1; min-width:0; padding:1px;
+      }
+      > :not(:nth-child(6)) span { font-size:10px; }
+      > :not(:nth-child(6)) strong { font-size:13px; }
+      > :nth-child(6) > button { padding:2px; font-size:11px; }
+    }
+    && ${Controls} > button { min-block-size:40px; }
+  }
+
   @media ${sidePanelLayout}, (max-height:420px) and (min-width:460px) {
     ${Island} {
       --rail:clamp(152px,15cqw,236px);
@@ -108,7 +124,7 @@ export const NativeScreen = styled.main.attrs({
       --space:calc(var(--rail) + var(--gap));
       --board-width:min(calc(100cqw - var(--space)),calc(100cqh * 16 / 9));
       --foot:clamp(44px,5.5cqh,50px);
-      --extra:min(64px,calc(50cqh - var(--board-width) * 9 / 32),calc(248px - var(--board-width) * 9 / 32));
+      --extra:0px;
       margin:0 var(--space) 0 0;
     }
     ${Bar} {
@@ -128,6 +144,18 @@ export const NativeScreen = styled.main.attrs({
       > :nth-child(5) { display:grid; }
       > :nth-child(6) { grid-column:1/-1; grid-row:auto; }
   
+    }
+    @media (min-height:740px) and (min-width:1200px) {
+      &&& ${Stats} {
+        grid-template-columns:minmax(0,1fr);
+        grid-template-rows:1.25fr repeat(4,1fr) minmax(44px,.9fr);
+        > :nth-child(n) { grid-row:auto; grid-column:1; }
+        > :nth-child(n+2):nth-child(-n+5) {
+          display:flex; align-items:center; justify-content:space-between;
+          padding-inline:clamp(7px,.8vw,16px); text-align:left;
+          strong { text-align:right; min-width:0; }
+        }
+      }
     }
     @media (min-height:570px) and (min-width:920px) {
       && ${Stats} {
