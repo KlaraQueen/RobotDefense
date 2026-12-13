@@ -176,6 +176,9 @@ export default function WebGame({ board }) {
           {saveError.localOnly
             ? (english ? "Local save only. Account not synced." : "Zapis lokalny. Brak synchronizacji z kontem.")
             : (english ? "Save failed. Retrying shortly." : "Błąd zapisu. Ponowimy próbę.")}
+          {saveError.stage && " · " + (english
+            ? { read: "Read", create: "Create", update: "Update" }
+            : { read: "Odczyt", create: "Nowy zapis", update: "Aktualizacja" })[saveError.stage]}
           {saveError.reason && " (" + saveError.reason + ")"}
         </SaveStatus>
       )}

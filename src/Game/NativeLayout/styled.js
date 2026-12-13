@@ -78,16 +78,16 @@ export const NativeScreen = styled.main.attrs({
     > :nth-child(6) { grid-column:auto; grid-row:1; padding:0; }
     > :nth-child(2) { grid-row:2; }
     > :nth-child(5) { display:none; }
-    > :not(:nth-child(6)) span { font-size:clamp(10px,1.5vmin,16px); line-height:1.15; }
-    > :not(:nth-child(6)) strong { font-size:clamp(13px,2.1vmin,24px); white-space:normal; }
+    > :not(:nth-child(6)) span { font-size:clamp(10px,1.4vmin,13px); line-height:1.15; }
+    > :not(:nth-child(6)) strong { font-size:clamp(13px,2vmin,18px); white-space:normal; }
     > :first-child strong { color:#80f4d0; }
-    > :nth-child(6) > button { height:100%; min-height:38px; font-size:clamp(11px,1.5vmin,17px); }
+    > :nth-child(6) > button { height:100%; min-height:38px; font-size:clamp(11px,1.5vmin,14px); }
   }
   && ${Controls} > button {
     min-inline-size:0;
-    min-block-size:clamp(40px,6vmin,64px);
+    min-block-size:clamp(40px,5vmin,44px);
     padding:3px;
-    font-size:clamp(14px,1.8vmin,21px);
+    font-size:clamp(13px,1.7vmin,16px);
     overflow-wrap:anywhere;
   }
   && ${Controls} > button:nth-of-type(3),
@@ -97,25 +97,26 @@ export const NativeScreen = styled.main.attrs({
     width:100%; height:100%; min-height:0;
     padding:3px;
     background:linear-gradient(#ffda83,#f8aa46);
-    font-size:clamp(14px,2vmin,23px);
+    font-size:clamp(14px,2vmin,18px);
     box-shadow:inset 0 -3px 0 #b77630;
   }
 
   @media ${sidePanelLayout}, (max-height:420px) and (min-width:460px) {
     ${Island} {
-      --rail:clamp(152px,19cqw,380px);
+      --rail:clamp(152px,15cqw,236px);
       --gap:clamp(5px,0.8cqw,18px);
       --space:calc(var(--rail) + var(--gap));
       --board-width:min(calc(100cqw - var(--space)),calc(100cqh * 16 / 9));
-      --extra:clamp(0px,calc(50cqh - var(--board-width) * 9 / 32),80px);
+      --foot:clamp(44px,5.5cqh,50px);
+      --extra:min(64px,calc(50cqh - var(--board-width) * 9 / 32),calc(248px - var(--board-width) * 9 / 32));
       margin:0 var(--space) 0 0;
     }
     ${Bar} {
       inset:calc(0px - var(--extra)) auto calc(var(--foot) + 6px - var(--extra)) calc(100% + var(--gap));
       height:auto;
       width:var(--rail);
-      padding:clamp(4px,1vmin,16px);
-      gap:clamp(4px,1vmin,16px);
+      padding:clamp(4px,.9vmin,8px);
+      gap:clamp(4px,.9vmin,8px);
     }
     ${StartActions} {
       inset:auto auto calc(0px - var(--extra)) calc(100% + var(--gap));
@@ -123,21 +124,22 @@ export const NativeScreen = styled.main.attrs({
     }
     && ${Stats} {
       grid-template-columns:repeat(2,minmax(0,1fr));
-      gap:clamp(3px,.8vmin,14px);
+      gap:clamp(3px,.7vmin,6px);
       > :nth-child(5) { display:grid; }
       > :nth-child(6) { grid-column:1/-1; grid-row:auto; }
   
     }
     @media (min-height:570px) and (min-width:920px) {
       && ${Stats} {
-        > :nth-child(2), > :nth-child(3) { grid-column:1/-1; grid-row:auto; }
-        > * { gap:6px; }
+        > :nth-child(2), > :nth-child(3) { grid-row:2; }
+        > * { gap:3px; }
       }
       && ${Controls} {
-        gap:clamp(5px,1vmin,14px);
+        gap:6px;
+        grid-template-columns:1fr 1.4fr 1fr;
         > button:nth-of-type(3), > button:nth-of-type(4) {
           display:flex; grid-column:1/-1; order:1;
-          font-size:clamp(12px,1.5vmin,18px);
+          font-size:clamp(12px,1.5vmin,14px);
           span:last-child { display:inline; }
         }
       }

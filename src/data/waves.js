@@ -1,7 +1,7 @@
 import rounds from "./campaign/index.js";
 import { progress } from "./campaign/progress.js";
 import buildWave from "./campaign/shared.js";
-export { firstWaveBalloonCount } from "./campaign/shared.js";
+export const firstWaveBalloonCount = 24;
 export { totalWaves } from "./campaign/settings.js";
 
 // The existing 20 authored waves per map serve as templates.
@@ -42,5 +42,23 @@ export default function getWaveConfig(waveNumber) {
   const pressure = intensity * ramp * peak + finish * 0.075;
   options.interval = Math.max(1, Math.round(options.interval * (1 - pressure)));
   options.armor = Math.min(95, options.armor + Math.round(pressure * 25));
+  if (r <= 9) {
+    const opening = b === 1
+      ? [535, 457, 285, 250, 220, 205, 184, 176, 171]
+      : b === 2 ? [720, 535, 370, 340, 280, 230, 215, 200, 190] : null;
+    if (opening) {
+      options.interval = Math.min(options.interval, opening[r - 1]);
+      options.armor += [0, 2, 4, 6, 8, 8, 6, 4, 2][r - 1];
+    } else {
+      const multiplier = [0.83, 0.81, 0.86, 0.86, 0.88, 0.90, 0.93, 0.96, 0.98];
+      options.interval = Math.round(options.interval * (b === 16 ? 0.99 : multiplier[r - 1]));
+    }
+  }
+  // Every wave is denser. Longer groups also fund the next upgrades.
+  const bonus = r <= 3 ? 0.18 : 0.11;
+  options.count += Math.ceil(options.count * bonus);
+  const endless = b === 18 && r > 30 ? Math.min(0.10, (r - 30) / 700) : 0;
+  const cut = b === 16 ? 0.025 : r <= 8 ? 0.105 : 0.055;
+  options.interval = Math.floor(options.interval * (1 - cut - endless));
   return buildWave(waveNumber, options);
 }

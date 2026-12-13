@@ -44,7 +44,7 @@ export async function loadRobotDefenseSave(user) {
   try {
     snapshot = await getDocFromServer(ref);
   } catch (error) {
-    if (local) return { ...local, localOnly: true, reason: error.code };
+    if (local) return { ...local, localOnly: true, stage: "read", reason: error.code };
     throw error;
   }
   const save = snapshot.exists() ? snapshot.data() : null;
@@ -81,9 +81,12 @@ export async function saveCompletedWave(user, { wave, placements, unlockedShips 
   } catch {
     // The account save can still succeed without browser storage.
   }
+  let stage = "read";
   try {
     const result = await runTransaction(ref.firestore, async (transaction) => {
+      stage = "read";
       const snapshot = await transaction.get(ref);
+      stage = snapshot.exists() ? "update" : "create";
       getSaveRef(user);
       const previous = snapshot.exists() ? snapshot.data() : null;
       const save = {
@@ -103,7 +106,7 @@ export async function saveCompletedWave(user, { wave, placements, unlockedShips 
     }
     return result;
   } catch (error) {
-    if (backedUp) return { localOnly: true, reason: error.code };
+    if (backedUp) return { localOnly: true, stage, reason: error.code };
     throw error;
   }
 }
